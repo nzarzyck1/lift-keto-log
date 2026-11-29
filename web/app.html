@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="34">
+<meta name="app-version" content="35">
 <title>Nathan's Lift & Keto Log</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
@@ -79,6 +79,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .nextup button.primary{background:var(--accent);border-color:var(--accent)}
 .rotation{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .rotation button{min-height:40px;padding:6px 4px;font-size:14px;background:transparent;color:var(--ink);border-color:var(--line)}
+.plan-list li.circ-h{display:block;border-bottom:0;padding:14px 0 0}
+.clab{display:inline-block;min-width:26px;padding:1px 6px;margin-right:2px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;text-align:center}
 .rotation button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .plan-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .plan-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -1496,7 +1498,56 @@ const WORKOUTS = [
   {n:"Hammer curl",s:2,r:"10-12",inc:5},
   {n:"Overhead cable triceps extension",s:2,r:"10-12",inc:5,h:{n:"Dumbbell skull crusher on the bench",s:2,r:"10-12",inc:5}}]}
 ];
-const WMAP = Object.fromEntries(WORKOUTS.map(w=>[w.id,w]));
+/* Home versions of the same four days, for adjustable dumbbells (5-50 lb), a bench, bands with a door anchor,
+   a doorway pull-up bar, a jump rope and a mat. Built for fat loss: 8-12 reps near failure, run as circuits
+   (g = circuit letter) with short rest, then a conditioning finisher. slot = the gym day it stands in for. */
+const HOME_MAX_DB = 50;
+const HOME_WORKOUTS = [
+ {id:"HL1",slot:"L1",home:1,name:"Home Lower 1",short:"Lower 1",focus:"Squat focus, circuits",ex:[
+  {n:"Goblet squat, 3 sec lower",g:"A",s:3,r:"8-12",inc:5},
+  {n:"Dumbbell RDL",g:"A",s:3,r:"10-12",inc:5},
+  {n:"Bulgarian split squat",g:"B",s:3,r:"8-12",each:"leg",inc:5},
+  {n:"Single-leg calf raise on a step, holding a dumbbell",g:"B",s:3,r:"12-15",inc:5},
+  {n:"Dead bug",g:"B",s:3,r:"10",each:"side",bw:1},
+  {n:"Jump rope intervals",g:"F",s:5,r:"30-45",sec:1,bw:1}]},
+ {id:"HU1",slot:"U1",home:1,name:"Home Upper 1",short:"Upper 1",focus:"Press focus, circuits",ex:[
+  {n:"Dumbbell bench press, or feet-up push-ups",g:"A",s:3,r:"8-12",inc:5},
+  {n:"One-arm dumbbell row",g:"A",s:3,r:"8-12",each:"arm",inc:5},
+  {n:"Seated dumbbell shoulder press",g:"B",s:3,r:"8-12",inc:5},
+  {n:"Band lat pulldown",g:"B",s:3,r:"12-15",bw:1},
+  {n:"Dumbbell lateral raise",g:"B",s:3,r:"12-15",inc:5},
+  {n:"Overhead dumbbell triceps extension",g:"C",s:2,r:"10-15",inc:5},
+  {n:"Dumbbell curl",g:"C",s:2,r:"10-15",inc:5},
+  {n:"Jump rope intervals",g:"F",s:4,r:"30-45",sec:1,bw:1}]},
+ {id:"HL2",slot:"L2",home:1,name:"Home Lower 2",short:"Lower 2",focus:"Hinge focus, circuits",ex:[
+  {n:"Heavy dumbbell RDL",g:"A",s:3,r:"8-12",inc:5},
+  {n:"Dumbbell reverse lunge",g:"A",s:3,r:"8-12",each:"leg",inc:5},
+  {n:"Single-leg hip thrust off the bench",g:"B",s:3,r:"10-12",each:"leg",bw:1},
+  {n:"Dumbbell step-up",g:"B",s:3,r:"10-12",each:"leg",inc:5},
+  {n:"Side plank",g:"B",s:3,r:"30",sec:1,each:"side",bw:1},
+  {n:"Dumbbell swing",g:"F",s:4,r:"15-20",inc:5},
+  {n:"Jump rope intervals",g:"F",s:4,r:"30",sec:1,bw:1}]},
+ {id:"HU2",slot:"U2",home:1,name:"Home Upper 2",short:"Upper 2",focus:"Pull focus, circuits",ex:[
+  {n:"Pull-up or band-assisted pull-up",g:"A",s:3,r:"5-10",bw:1},
+  {n:"Incline dumbbell press",g:"A",s:3,r:"8-12",inc:5},
+  {n:"Chest-supported dumbbell row on an incline bench",g:"B",s:3,r:"10-12",inc:5},
+  {n:"Push-ups, 2 reps short of failure",g:"B",s:2,r:"",bw:1},
+  {n:"Band face pull",g:"B",s:3,r:"15-20",bw:1},
+  {n:"Hammer curl",g:"C",s:2,r:"10-12",inc:5},
+  {n:"Band triceps pushdown",g:"C",s:2,r:"12-15",bw:1},
+  {n:"Jump rope intervals",g:"F",s:4,r:"30-45",sec:1,bw:1}]}
+];
+const WMAP = Object.fromEntries([...WORKOUTS,...HOME_WORKOUTS].map(w=>[w.id,w]));
+const slotOf = id => (WMAP[id]&&WMAP[id].slot)||id;                 // HL1 -> L1
+const isHome = () => settings().trainAt==="home";
+const atWhere = slot => isHome()? "H"+slot : slot;                  // the version of a rotation day for where you train now
+// circuit label and rest text for one exercise of a home workout ("A1", "go straight to A2" / "rest 60-90 sec, then repeat")
+function circuitInfo(w,i){ const e=w.ex[i]; if(!e||!e.g) return null;
+  const grp=w.ex.map((x,j)=>[x,j]).filter(([x])=>x.g===e.g); const pos=grp.findIndex(([,j])=>j===i);
+  const lab=e.g==="F"?"Finisher":e.g+(pos+1); const last=pos===grp.length-1; const nx=last?null:grp[pos+1][0];
+  const nlab=nx?(e.g==="F"?nx.n:e.g+(pos+2)):"";
+  const rest=last?(e.g==="F"?(grp.length>1?"rest 30-60 sec, then repeat the finisher":"rest as long as the work, then go again"):"rest 60-90 sec, then repeat the circuit"):"go straight to "+nlab;
+  return {lab,rest,first:pos===0,n:grp.length,g:e.g}; }
 const DEFAULTS = {startDate:"2026-11-06", startWeight:245, goalWeight:190, protein:180, proteinMin:170, carbs:25, fat:110, water:110, firstWorkout:"L1"};
 /* ---------- How-to cues (written for Nathan: returning intermediate, 245 lb, knees and back first) ---------- */
 const HOWTO = {
@@ -1555,7 +1606,7 @@ function howtoHtml(name,open,k){
 }
 
 /* ---------- Exercise library: every movement, tagged by pattern and muscle, for the Swap picker ---------- */
-const CATS=[["rec","Recommended"],["upress","Upper press"],["upull","Upper pull"],["lpress","Lower press"],["lpull","Lower pull"],["chest","Chest"],["back","Back"],["shoulders","Shoulders"],["quads","Quads"],["hams","Hamstrings"],["glutes","Glutes"],["calves","Calves"],["abs","Abs"],["biceps","Biceps"],["triceps","Triceps"]];
+const CATS=[["rec","Recommended"],["cardio","Conditioning"],["upress","Upper press"],["upull","Upper pull"],["lpress","Lower press"],["lpull","Lower pull"],["chest","Chest"],["back","Back"],["shoulders","Shoulders"],["quads","Quads"],["hams","Hamstrings"],["glutes","Glutes"],["calves","Calves"],["abs","Abs"],["biceps","Biceps"],["triceps","Triceps"]];
 // defaults for movements that are only in the library (plan movements take theirs from the plan)
 const EXTRA={
  "Smith machine squat":{s:3,r:"8-10",inc:10},"Belt squat":{s:3,r:"8-12",inc:10},"Pendulum squat":{s:3,r:"8-12",inc:10},"Hack squat":{s:3,r:"8-12",inc:10},
@@ -1566,7 +1617,9 @@ const EXTRA={
  "Landmine press":{s:3,r:"8-12",inc:5,each:"arm"},"Assisted pull-up":{s:3,r:"6-10",inc:5},"Machine high row":{s:3,r:"8-12",inc:5},"Cable lateral raise":{s:3,r:"12-15",inc:5,each:"arm"},
  "Machine lateral raise":{s:3,r:"12-15",inc:5},"Cable curl":{s:2,r:"10-15",inc:5},"EZ-bar curl":{s:2,r:"8-12",inc:5},"Machine preacher curl":{s:2,r:"10-15",inc:5},
  "Rack pull":{s:3,r:"5-6",inc:10},"Smith machine hip thrust":{s:3,r:"8-12",inc:10},"Incline machine press":{s:3,r:"8-12",inc:5},"Smith machine incline press":{s:3,r:"8-10",inc:5},
- "Cable or pec deck fly":{s:3,r:"12-15",inc:5},"Reverse pec deck":{s:3,r:"12-15",inc:5},"Rope hammer curl":{s:2,r:"10-15",inc:5}
+ "Cable or pec deck fly":{s:3,r:"12-15",inc:5},"Reverse pec deck":{s:3,r:"12-15",inc:5},"Rope hammer curl":{s:2,r:"10-15",inc:5},
+ "Band seated row":{s:3,r:"12-15",bw:1},"Band pull-apart":{s:3,r:"15-20",bw:1},"Dumbbell floor press":{s:3,r:"8-12",inc:5},"Dumbbell thruster":{s:3,r:"10-12",inc:5},
+ "Goblet squat to bench":{s:3,r:"10-15",inc:5},"Band leg curl":{s:3,r:"12-15",bw:1},"Dumbbell pullover":{s:3,r:"10-12",inc:5}
 };
 const TAGS={
  "Back squat or hack squat":"lpress quads glutes","Goblet squat, 3 sec lower":"lpress quads glutes","Smith machine squat":"lpress quads glutes","Belt squat":"lpress quads glutes",
@@ -1586,9 +1639,26 @@ const TAGS={
  "Chest-supported row":"upull back","One-arm dumbbell row":"upull back","Seated cable row":"upull back","Machine row":"upull back","Chest-supported dumbbell row on an incline bench":"upull back",
  "Lat pulldown":"upull back","Pull-up (assisted if needed) or lat pulldown":"upull back","Assisted pull-up":"upull back","Machine high row":"upull back","Cable pulldown, or dumbbell pullover":"upull back","Inverted row, or band pulldown":"upull back",
  "Dumbbell curl":"biceps","Hammer curl":"biceps","Cable curl":"biceps","EZ-bar curl":"biceps","Machine preacher curl":"biceps","Rope hammer curl":"biceps",
- "Cable triceps pushdown":"triceps","Overhead dumbbell triceps extension":"triceps","Overhead cable triceps extension":"triceps","Dumbbell skull crusher on the bench":"triceps"
+ "Cable triceps pushdown":"triceps","Overhead dumbbell triceps extension":"triceps",
+ "Jump rope intervals":"cardio","Dumbbell swing":"lpull glutes hams cardio","Dumbbell thruster":"lpress quads shoulders upress cardio","Goblet squat to bench":"lpress quads glutes",
+ "Band leg curl":"lpull hams","Band lat pulldown":"upull back","Pull-up or band-assisted pull-up":"upull back","Band seated row":"upull back","Dumbbell pullover":"upull back chest",
+ "Band face pull":"upull shoulders back","Band pull-apart":"shoulders back","Dumbbell floor press":"upress chest triceps","Band triceps pushdown":"triceps","Overhead cable triceps extension":"triceps","Dumbbell skull crusher on the bench":"triceps"
 };
 // recommended same-muscle swaps per plan slot
+// home slots: only things that work with dumbbells, a bench, bands, a pull-up bar and a rope
+const HREC={
+ "HL1-0":["Goblet squat to bench","Dumbbell thruster","Bulgarian split squat"],"HL1-1":["Single-leg dumbbell RDL","Heavy dumbbell RDL","Dumbbell swing"],
+ "HL1-2":["Dumbbell reverse lunge","Dumbbell step-up","Goblet squat, 3 sec lower"],"HL1-3":["Seated calf raise, dumbbells on knees"],"HL1-4":["Side plank","Reverse crunch on a bench","Hanging knee raise"],
+ "HL1-5":["Dumbbell swing","Dumbbell thruster"],
+ "HU1-0":["Dumbbell floor press","Incline dumbbell press","Push-ups, 2 reps short of failure"],"HU1-1":["Chest-supported dumbbell row on an incline bench","Band seated row"],
+ "HU1-2":["Dumbbell thruster"],"HU1-3":["Pull-up or band-assisted pull-up","Dumbbell pullover","Band seated row"],"HU1-4":["Band pull-apart","Dumbbell rear delt fly"],
+ "HU1-5":["Dumbbell skull crusher on the bench","Band triceps pushdown"],"HU1-6":["Hammer curl"],"HU1-7":["Dumbbell swing","Dumbbell thruster"],
+ "HL2-0":["Dumbbell RDL","Single-leg dumbbell RDL","Dumbbell swing"],"HL2-1":["Bulgarian split squat","Dumbbell step-up"],"HL2-2":["Band leg curl"],
+ "HL2-3":["Goblet squat, 3 sec lower","Goblet squat to bench","Dumbbell reverse lunge"],"HL2-4":["Dead bug","Reverse crunch on a bench","Hanging knee raise"],"HL2-5":["Dumbbell thruster"],"HL2-6":["Dumbbell thruster"],
+ "HU2-0":["Band lat pulldown","Dumbbell pullover","One-arm dumbbell row"],"HU2-1":["Dumbbell bench press, or feet-up push-ups","Dumbbell floor press"],
+ "HU2-2":["One-arm dumbbell row","Band seated row"],"HU2-3":["Dumbbell floor press","Dumbbell bench press, or feet-up push-ups"],"HU2-4":["Band pull-apart","Dumbbell rear delt fly"],
+ "HU2-5":["Dumbbell curl"],"HU2-6":["Overhead dumbbell triceps extension","Dumbbell skull crusher on the bench"],"HU2-7":["Dumbbell swing","Dumbbell thruster"]
+};
 const REC={
  "L1-0":["Smith machine squat","Belt squat","Pendulum squat","Leg press","Goblet squat, 3 sec lower"],
  "L1-1":["Dumbbell RDL","Cable pull-through","45-degree back extension"],
@@ -1615,10 +1685,12 @@ const REC={
  "U2-3":["Dumbbell bench press, or feet-up push-ups","Cable or pec deck fly","Push-ups, 2 reps short of failure"],
  "U2-4":["Reverse pec deck","Dumbbell rear delt fly"],
  "U2-5":["Rope hammer curl","Dumbbell curl","Cable curl"],
- "U2-6":["Cable triceps pushdown","Overhead dumbbell triceps extension","Dumbbell skull crusher on the bench"]
+ "U2-6":["Cable triceps pushdown","Overhead dumbbell triceps extension","Dumbbell skull crusher on the bench"],
+ ...HREC
 };
 const LIB={};
 WORKOUTS.forEach(w=>w.ex.forEach(e=>{ const {h,...m}=e; if(!LIB[m.n]) LIB[m.n]=m; if(h&&!LIB[h.n]) LIB[h.n]={...h}; }));
+HOME_WORKOUTS.forEach(w=>w.ex.forEach(e=>{ const {g,...m}=e; if(!LIB[m.n]) LIB[m.n]=m; }));
 Object.entries(EXTRA).forEach(([n,d])=>{ if(!LIB[n]) LIB[n]={n,...d}; });
 Object.assign(HOWTO,{
  "Smith machine squat":{c:["Bar on your upper traps, feet slightly in front of the bar, shoulder width.","Brace, sit straight down until thighs reach parallel.","Drive up through your whole foot. Set the safety stops just below your bottom position."],w:"Feet too far forward so your lower back rounds at the bottom.",q:"smith machine squat form"},
@@ -1653,16 +1725,31 @@ Object.assign(HOWTO,{
  "Smith machine incline press":{c:["Bench at about 30 degrees under the bar so it lands on your upper chest.","Shoulder blades pinched, lower under control.","Press up. Set safety stops just above your chest."],w:"Bench too steep, which turns it into a shoulder press.",q:"smith machine incline bench press"},
  "Cable or pec deck fly":{c:["Slight bend in the elbows that stays fixed.","Bring your hands together in a wide hugging arc, squeeze your chest.","Open back up slowly to a comfortable stretch."],w:"Turning it into a press by bending your elbows more.",q:"pec deck fly form"},
  "Reverse pec deck":{c:["Face the pad, handles at shoulder height, arms nearly straight.","Sweep your arms back and out until they're in line with your body.","Return slowly."],w:"Shrugging or going too heavy.",q:"reverse pec deck form"},
- "Rope hammer curl":{c:["Rope on a low pulley, palms facing each other.","Curl up toward your shoulders, elbows at your sides.","Lower slowly."],w:"Swinging.",q:"rope hammer curl"}
+ "Rope hammer curl":{c:["Rope on a low pulley, palms facing each other.","Curl up toward your shoulders, elbows at your sides.","Lower slowly."],w:"Swinging.",q:"rope hammer curl"},
+ "Jump rope intervals":{c:["Rope length: stand on the middle, handles should reach your armpits.","Small bounces on the balls of your feet, an inch off the floor. Turn the rope with your wrists, elbows by your sides.","Work for the time shown, then rest about as long. Log the seconds you jumped.","On the mat or a hard floor, not carpet. If your knees or calves complain, do fast feet or march in place with high knees instead."],w:"Jumping too high or landing flat-footed. Stay light and quiet.",q:"jump rope for beginners"},
+ "Dumbbell swing":{c:["Hold one dumbbell by one end with both hands, feet a bit wider than shoulders.","Hinge your hips back and let the dumbbell swing between your legs, back flat.","Snap your hips forward and squeeze your glutes so the dumbbell floats up to chest height. Arms just guide it.","Let it fall back into the next hinge. Breathe out hard on each snap."],w:"Squatting it or lifting with your arms. It's a hip snap, like an RDL done fast.",q:"dumbbell swing form"},
+ "Dumbbell thruster":{c:["Dumbbells at your shoulders, feet shoulder width.","Squat down until thighs reach about parallel.","Drive up hard and use that push to press the dumbbells overhead in one smooth move.","Lower them to your shoulders as you drop into the next squat."],w:"Pressing with a bent-over back. Go lighter and keep your chest up.",q:"dumbbell thruster form"},
+ "Goblet squat to bench":{c:["Bench behind you, set low enough that your thighs are about parallel when you touch it.","Hold a dumbbell at your chest, sit back until you lightly tap the bench.","Stand straight back up without rocking. Don't sit down and relax."],w:"Plopping onto the bench. Tap it, don't rest on it.",q:"goblet box squat"},
+ "Band leg curl":{c:["Loop a band around the door anchor at the bottom of the door, other end around one ankle.","Lie face-down on the mat, far enough away that the band is tight with your leg straight.","Curl your heel toward your butt, squeeze 1 second, lower slowly. All reps one side, then switch."],w:"Hips lifting off the mat.",q:"resistance band leg curl"},
+ "Band lat pulldown":{c:["Door anchor at the top of the door, kneel or sit facing it, a handle in each hand.","Arms straight up, lean back just a little.","Pull your elbows down to your sides, squeeze your shoulder blades down and together.","Let your arms rise back up slowly."],w:"Shrugging. Use a heavier band or step back if 15 reps feel easy.",q:"resistance band lat pulldown"},
+ "Pull-up or band-assisted pull-up":{c:["Doorway bar locked in tight. Loop a band over the bar and put a knee or foot in it for help.","Start from a dead hang, palms facing away or toward you.","Pull your chest toward the bar by driving your elbows down. Lower all the way, slowly.","Can't get one yet? Jump to the top and lower yourself over 3-5 seconds instead. Log those as reps."],w:"Half reps. Use a thicker band rather than cut the range.",q:"band assisted pull up"},
+ "Band seated row":{c:["Sit on the mat, legs straight, band around your feet, or anchor it at the middle of the door.","Sit tall and pull the handles to your belly, elbows close to your sides.","Squeeze 1 second, then let your arms straighten slowly."],w:"Rocking back to move the band.",q:"resistance band seated row"},
+ "Band face pull":{c:["Door anchor at face height, a handle in each hand (or hold the band itself).","Step back until it's tight, arms straight in front.","Pull toward your forehead, elbows high, hands finishing beside your ears.","Pause, then return slowly."],w:"Leaning back. This is a light, strict posture move.",q:"resistance band face pull"},
+ "Band pull-apart":{c:["Hold a light band at chest height with straight arms, hands shoulder width.","Pull it apart until it touches your chest, squeezing your shoulder blades.","Return slowly."],w:"Shrugging toward your ears.",q:"band pull apart"},
+ "Band triceps pushdown":{c:["Door anchor at the top of the door, hold the band or handles.","Elbows pinned at your sides, slight forward lean.","Push down until your arms are fully straight, squeeze, then let your forearms come back up slowly."],w:"Elbows drifting forward.",q:"resistance band triceps pushdown"},
+ "Dumbbell floor press":{c:["Lie on the mat, knees bent, a dumbbell in each hand over your chest.","Lower until your upper arms touch the floor, elbows about 45 degrees out.","Pause, then press up. Easy on the shoulders."],w:"Letting your elbows slam into the floor.",q:"dumbbell floor press"},
+ "Dumbbell pullover":{c:["Upper back across the bench, one dumbbell held over your chest with both hands.","With a slight elbow bend, lower it back behind your head until your lats stretch.","Pull it back over your chest."],w:"Ribs flaring and back arching. Keep your abs tight.",q:"dumbbell pullover form"}
 });
 
 /* ---------- Warm-up, cardio, sauna ---------- */
 function warmupFor(wid,firstLift){
-  const lower=wid[0]==="L";
+  const lower=slotOf(wid)[0]==="L";
+  if(WMAP[wid]&&WMAP[wid].home) return lower?["Easy jump rope or march in place, 3 min","Leg swings, 10 each leg (front-back and side to side)","Bodyweight squats, 10","Hip hinges, 10 (hands on hips, push hips back)","Glute bridges on the mat, 10","1 lighter round of "+firstLift]
+    :["Easy jump rope or march in place, 3 min","Arm circles, 10 forward and 10 back","Band pull-aparts, 15","Incline push-ups on the bench, 10","Bodyweight squats, 10","1 lighter round of "+firstLift];
   return lower?["Brisk walk or bike, 5 min","Leg swings, 10 each leg (front-back and side to side)","Bodyweight squats, 10","Hip hinges, 10 (hands on hips, push hips back)","Glute bridges, 10","Ramp-up sets of "+firstLift+": 2-3 lighter sets"]
     :["Brisk walk or bike, 5 min","Arm circles, 10 forward and 10 back","Band pull-aparts or arm swings, 15","Wall or incline push-ups, 10","Bodyweight squats, 10","Hip hinges, 10 (hands on hips, push hips back)","Ramp-up sets of "+firstLift+": 2-3 lighter sets"];
 }
-const CARDIO_TYPES=["Incline treadmill walk","Treadmill walk","Bike","Elliptical","Rower","Outdoor walk","Stair climber","Intervals (bike or rower)"];
+const CARDIO_TYPES=["Incline treadmill walk","Treadmill walk","Bike","Elliptical","Rower","Outdoor walk","Stair climber","Intervals (bike or rower)","Jump rope"];
 const SAUNA_TYPES=["Dry","Steam","Infrared"];
 function activities(){ return Object.entries(view()).filter(([k,v])=>v&&v.kind==="activity").map(([k,v])=>({...v,id:k})).sort((a,b)=>(b.date+b.ts).localeCompare(a.date+a.ts)); }
 function cardioForm(pre,c){ c=c||{}; return `<div class="grid2"><label class="f">Type<select id="${pre}-type">${CARDIO_TYPES.map(t=>`<option ${t===(c.type||CARDIO_TYPES[0])?"selected":""}>${t}</option>`).join("")}</select></label>
@@ -2592,22 +2679,27 @@ function phase(week){
   return {name:"Build 2",note:"Full sets. Swap 1-2 lifts for a close variant if you like",sets:s=>s};
 }
 function nextWorkoutId(){
-  const ss=sessions(); if(!ss.length) return settings().firstWorkout||"L1";
-  const i=WORKOUTS.findIndex(w=>w.id===ss[0].workout); return WORKOUTS[(i+1)%4].id;
+  const ss=sessions(); if(!ss.length) return atWhere(settings().firstWorkout||"L1");
+  const i=WORKOUTS.findIndex(w=>w.id===slotOf(ss[0].workout)); return atWhere(WORKOUTS[(i+1)%4].id);
 }
 function ch(x){ return x.alt!==undefined? x.alt : (x.hotel?"h":null); }
 // choice: null = plan, "h" = hotel swap, "x:<name>" = any library movement
-function exVariant(w,i,c){ const e=WMAP[w].ex[i]; const base={...e}; delete base.h;
+function exVariant(w,i,c){ const v=exVariant0(w,i,c); v.w=w; return v; }
+function exVariant0(w,i,c){ const e=WMAP[w].ex[i]; const base={...e}; delete base.h; delete base.g;
   if((c==="h"||c===true)&&e.h) return {...base,...e.h,key:w+"-"+i+"-h",kind:"hotel"};
   if(typeof c==="string"&&c.startsWith("x:")&&LIB[c.slice(2)]){ const L=LIB[c.slice(2)]; return {n:L.n,s:base.s,r:L.r,inc:L.inc,bw:L.bw,sec:L.sec,each:L.each,rest:base.rest,key:"lib:"+L.n,kind:"swap"}; }
   return {...base,key:w+"-"+i,kind:"plan"}; }
+// home dumbbells top out at HOME_MAX_DB: past that, progress with reps, tempo and pauses instead of load
+function capHome(v,h){ if(!WMAP[v.w]||!WMAP[v.w].home||v.bw||v.sec||!h||h.w==null||h.w<=HOME_MAX_DB) return h;
+  return {t:`You're at your heaviest dumbbells (${HOME_MAX_DB} lb). Keep ${HOME_MAX_DB} and make it harder: take 3-4 seconds on the way down, add a 2 second pause at the bottom, or do 2-3 more reps.`,up:true,w:HOME_MAX_DB}; }
 function savedSwap(w,i){ const v=(settings().swaps||{})[w+"-"+i]; return typeof v==="string"&&v.startsWith("x:")&&LIB[v.slice(2)]?v:null; }
 function targetReps(v){ const rg=range(v.r); return rg?String(rg.hi):""; }
 function lastFor(key,beforeId){
   for(const s of sessions()){ if(s.id===beforeId) continue; const e=(s.exercises||[]).find(x=>x.key===key); if(e&&e.sets&&e.sets.length) return {date:s.date,sets:e.sets,note:e.note||""}; }
   return null;
 }
-function hintFor(v,last,targetSets){
+function hintFor(v,last,targetSets){ return capHome(v,hintFor0(v,last,targetSets)); }
+function hintFor0(v,last,targetSets){
   const rg=range(v.r); if(!last) return {t: v.sec?"First time: hold for "+(rg?rg.lo:30)+" seconds with good form.": v.bw?"First time: stop 2-3 reps short of failure.":"First time: pick a weight you could do for "+(rg?rg.hi+2:"a few more")+" reps.",up:false};
   if(!rg) return {t:"Beat last time's reps.",up:false};
   const work=last.sets.filter(s=>numv(s.r)!=null);
@@ -2635,25 +2727,32 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("clic
 function renderTrain(){
   const el=$("#v-train");
   if(draft) return renderSession(el);
-  const nid=nextWorkoutId(); const wid=pick||nid; const w=WMAP[wid];
+  const home=isHome();
+  const nid=nextWorkoutId(); const wid=atWhere(slotOf(pick||nid)); const w=WMAP[wid];
   const wk=weekNo(today()); const ph=phase(wk);
   const ss=sessions();
+  const exName=(e,i)=>savedSwap(wid,i)?`${esc(savedSwap(wid,i).slice(2))}<br><span class="small muted">Your swap for ${esc(e.n)}</span>`:esc(e.n);
   el.innerHTML=`
   <div class="nextup">
-    <div class="spread"><span class="eyebrow">${wid===nid?"Next up":"Picked instead of "+esc(WMAP[nid].name)}</span><span class="eyebrow">Week ${wk} · ${esc(ph.name)}</span></div>
+    <div class="spread"><div class="toggle" role="group" aria-label="Where are you training"><button data-where="gym" class="${home?"":"sel"}" aria-pressed="${!home}">Gym</button><button data-where="home" class="${home?"sel":""}" aria-pressed="${home}">Home</button></div><span class="eyebrow">Week ${wk} · ${esc(ph.name)}</span></div>
+    <div class="eyebrow">${wid===nid?"Next up":"Picked instead of "+esc(WMAP[nid].name)}</div>
     <h2>${esc(w.name)}</h2>
-    <div class="meta">${esc(w.focus)} · ${w.ex.length} exercises · about 50-65 min · ${esc(ph.note)}</div>
-    <div class="rotation" role="group" aria-label="Choose workout">${WORKOUTS.map(x=>`<button data-pick="${x.id}" class="${x.id===wid?"sel":""}">${esc(x.name)}</button>`).join("")}</div>
+    <div class="meta">${esc(w.focus)} · ${w.ex.length} exercises · ${home?"about 35-45 min":"about 50-65 min"} · ${esc(ph.note)}</div>
+    <div class="rotation" role="group" aria-label="Choose workout">${WORKOUTS.map(x=>{ const id=atWhere(x.id); return `<button data-pick="${id}" class="${id===wid?"sel":""}">${esc(WMAP[id].short||WMAP[id].name)}</button>`; }).join("")}</div>
     <div class="row" style="gap:8px">
       <button class="primary big" id="start" style="flex:1 1 200px">Start ${esc(w.name)}</button>
     </div>
-    <div class="row small" style="gap:6px"><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="hotelAll" style="width:20px;height:20px;min-height:0"> Hotel gym today (use the swaps)</label></div>
+    ${home?"":`<div class="row small" style="gap:6px"><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="hotelAll" style="width:20px;height:20px;min-height:0"> Hotel gym today (use the swaps)</label></div>`}
   </div>
+  ${home?`<div class="panel"><div class="eyebrow">How the home workouts run</div>
+    <div class="small">Do each circuit as a loop: one set of A1, then straight to A2, rest 60-90 seconds, and repeat for all the rounds before moving to B. The finisher comes last and gets your heart rate up. Pick a weight where the last 2 reps are hard (8-12 reps near failure). That's what keeps your muscle while the tirzepatide and keto take the fat off.</div>
+    <div class="small muted">Uses: adjustable dumbbells (5-50 lb), your bench, bands with a door anchor, the doorway pull-up bar, a jump rope and a mat. No bands or bar yet? Tap ⇄ Swap on that exercise for a dumbbell version.</div></div>`:""}
   <div>
     <div class="eyebrow" style="margin-bottom:4px">What's in it</div>
-    <ul class="plan-list">${w.ex.map((e,i)=>`<li class="pl"><div class="pl-top"><span>${savedSwap(wid,i)?`${esc(savedSwap(wid,i).slice(2))}<br><span class="small muted">Your swap for ${esc(e.n)}</span>`:esc(e.n)}${e.h?`<br><span class="small muted">Hotel: ${esc(e.h.n)}</span>`:""}</span><span class="rx num">${ph.sets(e.s)} × ${esc(e.r||"max")}${e.sec?" s":""}${e.each?" /"+e.each:""}</span></div>${howtoHtml(savedSwap(wid,i)?savedSwap(wid,i).slice(2):e.n)}${e.h?howtoHtml(e.h.n).replace("How to do it","How to do the hotel swap"):""}</li>`).join("")}</ul>
+    <ul class="plan-list">${w.ex.map((e,i)=>{ const ci=circuitInfo(w,i);
+      return `${ci&&ci.first?`<li class="circ-h eyebrow">${ci.g==="F"?"Finisher":"Circuit "+ci.g}${ci.n>1&&ci.g!=="F"?` · ${ci.n} moves back to back`:""}</li>`:""}<li class="pl"><div class="pl-top"><span>${ci?`<span class="clab">${esc(ci.lab==="Finisher"?"F":ci.lab)}</span> `:""}${exName(e,i)}${e.h?`<br><span class="small muted">Hotel: ${esc(e.h.n)}</span>`:""}${ci?`<br><span class="small muted">Then ${esc(ci.rest)}</span>`:""}</span><span class="rx num">${ph.sets(e.s)} ${ci?"rounds":""} × ${esc(e.r||"max")}${e.sec?" s":""}${e.each?" /"+e.each:""}</span></div>${howtoHtml(savedSwap(wid,i)?savedSwap(wid,i).slice(2):e.n)}${e.h?howtoHtml(e.h.n).replace("How to do it","How to do the hotel swap"):""}</li>`; }).join("")}</ul>
   </div>
-  <div class="small muted">Every workout opens with a warm-up checklist and ends with optional cardio and sauna. Rest 2-3 min on the first two lifts, 60-90 sec on the rest.</div>
+  <div class="small muted">${home?"Every workout opens with a short warm-up checklist and ends with optional extra cardio. A brisk walk outside on off days adds to the burn without taking away from recovery.":"Every workout opens with a warm-up checklist and ends with optional cardio and sauna. Rest 2-3 min on the first two lifts, 60-90 sec on the rest."}</div>
   <div class="panel">
     <div class="spread"><div class="eyebrow">Walk, cardio or sauna day?</div></div>
     <div class="row" style="gap:8px"><button data-quick="cardio" class="${quick==="cardio"?"primary":""}">Log cardio</button><button data-quick="sauna" class="${quick==="sauna"?"primary":""}">Log sauna</button></div>
@@ -2662,7 +2761,8 @@ function renderTrain(){
   </div>
   ${ss.length?`<div class="small muted">Last workout: ${esc(WMAP[ss[0].workout]?.name||"")} on ${fmtDate(ss[0].date)}.</div>`:""}
   `;
-  el.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{pick=b.dataset.pick===nid?null:b.dataset.pick;render()});
+  el.querySelectorAll("[data-where]").forEach(b=>b.onclick=()=>{ const st={...(view().settings||{})}; st.trainAt=b.dataset.where; put("settings",st); render(); });
+  el.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{pick=slotOf(b.dataset.pick)===slotOf(nid)?null:b.dataset.pick;render()});
   el.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{quick=quick===b.dataset.quick?null:b.dataset.quick;quickData=quick==="sauna"?{type:"Dry"}:{};keepScroll(render)});
   el.querySelectorAll("[data-stype]").forEach(b=>b.onclick=()=>{quickData.type=b.dataset.stype.split("|")[1];quickData.min=($("#qs-min",el)||{}).value||"";keepScroll(render)});
   const qt=$("#qc-type",el); if(qt) qt.onchange=()=>{quickData={type:qt.value,min:$("#qc-min",el).value,dist:$("#qc-dist",el).value};keepScroll(render)};
@@ -2673,7 +2773,7 @@ function renderTrain(){
     if(quick==="cardio"){ const d=numv(($("#qc-dist",el)||{}).value); if(d!=null){ rec.distance=d; rec.distUnit=distUnit(type); } }
     if(quick==="cardio"&&isTread(type)){ const i=numv(($("#qc-inc",el)||{}).value), sp=numv(($("#qc-spd",el)||{}).value); if(i!=null) rec.incline=i; if(sp!=null) rec.speed=sp; }
     put("a-"+now,rec); toast((quick==="sauna"?type+" sauna":type)+" saved"); quick=null; quickData={}; render(); };
-  $("#start",el).onclick=()=>startSession(wid,$("#hotelAll",el).checked);
+  $("#start",el).onclick=()=>startSession(wid,!home&&$("#hotelAll",el).checked);
 }
 function startSession(wid,hotel){
   const ph=phase(weekNo(today()));
@@ -2697,9 +2797,10 @@ function renderSession(el){
     const allDone=x.sets.length&&x.sets.every(s=>s.done);
     return `<div class="ex ${allDone?"done":""}" data-k="${k}">
       <div class="spread" style="align-items:flex-start"><h3 style="flex:1 1 60%;min-width:0">${esc(v.n)}</h3><button class="small" data-swapmenu="${k}" aria-expanded="${!!x.swapOpen}">${x.swapOpen?"Close":"⇄ Swap"}</button></div>
+      ${(()=>{ const ci=circuitInfo(w,x.i); return ci?`<div class="eyebrow">${ci.g==="F"?"Finisher":"Circuit "+ci.g+" · "+esc(ci.lab)}</div>`:""; })()}
       ${v.kind!=="plan"?`<div class="small muted">${v.kind==="hotel"?"Hotel swap":"Your swap"} for ${esc(WMAP[draft.workout].ex[x.i].n)}</div>`:""}
       ${x.swapOpen?swapMenu(draft.workout,x.i,ch(x),k,x.swapCat||"rec"):""}
-      <div class="rx">Target ${x.target||x.sets.length} × ${esc(v.r||"max")}${v.sec?" sec":""}${v.each?" each "+v.each:""}${v.rest?" · rest "+v.rest:""}${x.target&&x.sets.length>x.target?` · +${x.sets.length-x.target} extra`:""}</div>
+      <div class="rx">Target ${x.target||x.sets.length} × ${esc(v.r||"max")}${v.sec?" sec":""}${v.each?" each "+v.each:""}${circuitInfo(w,x.i)?" · then "+esc(circuitInfo(w,x.i).rest):v.rest?" · rest "+v.rest:""}${x.target&&x.sets.length>x.target?` · +${x.sets.length-x.target} extra`:""}</div>
       ${howtoHtml(v.n,x.howOpen,k)}
       ${last?`<div class="last">Last time (${fmtShort(last.date)}): ${esc(fmtSets(last.sets,v))}${last.note?`<br>Your note: “${esc(last.note)}”`:""}</div>`:""}
       <div class="hint ${h.up?"up":""}">${esc(h.t)}</div>
@@ -2715,7 +2816,7 @@ function renderSession(el){
       <div class="row" style="gap:8px"><button class="small" data-add="${k}">+ Add a set</button>${x.sets.length>1?`<button class="ghost small" data-rm="${k}">Remove last set</button>`:""}</div>
       <label class="f">Note for this exercise<input id="note-${k}" data-note="${k}" value="${esc(x.note||"")}" placeholder="e.g. left knee felt off, use seat notch 4" autocomplete="off"></label>
     </div>`}).join("")}
-  <div class="ex ${numv(draft.cardio&&draft.cardio.min)?"done":""}"><div class="spread"><h3>Cardio finisher</h3><span class="small muted">Optional</span></div>
+  <div class="ex ${numv(draft.cardio&&draft.cardio.min)?"done":""}"><div class="spread"><h3>${w.home?"Extra cardio":"Cardio finisher"}</h3><span class="small muted">Optional</span></div>
     <div class="small muted">Plan: easy Zone 2, 25-40 min, 2-3 times a week. You should be able to talk in full sentences. Stick to low-impact options for now.</div>
     ${cardioForm("dc",draft.cardio)}</div>
   <div class="ex ${numv(draft.sauna&&draft.sauna.min)?"done":""}"><div class="spread"><h3>Sauna</h3><span class="small muted">Optional</span></div>
@@ -3324,8 +3425,8 @@ const isWalk=t=>/walk|treadmill/i.test(t||"");
 function exBurn(date,lb){
   const kg=lb/2.2046, rate=m=>m*3.5*kg/200; let k=0; const items=[];
   const hasSteps=(+day(date).steps||0)>0; // the watch already counts walking steps, so only add the extra effort of a walk
-  const cw=(type,min)=>{ const met=/incline|stair|interval|row/i.test(type)?6:4.5; return rate(hasSteps&&isWalk(type)?Math.max(1,met-3.5):met)*min; };
-  sessions().filter(x=>x.date===date).forEach(x=>{ const m=+x.minutes||55; k+=rate(3.5)*m; items.push((WMAP[x.workout]?WMAP[x.workout].name:"Lift")+" "+m+"m"); if(x.cardio){ k+=cw(x.cardio.type,+x.cardio.minutes||0); items.push(x.cardio.type+" "+x.cardio.minutes+"m"); } });
+  const cw=(type,min)=>{ const met=/jump rope/i.test(type)?9:/incline|stair|interval|row/i.test(type)?6:4.5; return rate(hasSteps&&isWalk(type)?Math.max(1,met-3.5):met)*min; };
+  sessions().filter(x=>x.date===date).forEach(x=>{ const m=+x.minutes||(WMAP[x.workout]&&WMAP[x.workout].home?40:55); k+=rate(WMAP[x.workout]&&WMAP[x.workout].home?5:3.5)*m; items.push((WMAP[x.workout]?WMAP[x.workout].name:"Lift")+" "+m+"m"); if(x.cardio){ k+=cw(x.cardio.type,+x.cardio.minutes||0); items.push(x.cardio.type+" "+x.cardio.minutes+"m"); } });
   activities().filter(a=>a.date===date&&a.act==="cardio").forEach(a=>{ k+=cw(a.type,+a.minutes||0); items.push(a.type+" "+a.minutes+"m"); });
   return {kcal:k,items,lift:sessions().some(x=>x.date===date),cardio:sessions().some(x=>x.date===date&&x.cardio)||activities().some(a=>a.date===date&&a.act==="cardio")};
 }
@@ -3462,7 +3563,7 @@ function weekBars(w){
 function ruleTips(m,w){
   const s=settings(); const tips=[]; const left=w.days.filter(d=>d>=today());
   const liftsLeft=Math.max(0,4-w.lifts), slots=left.length;
-  if(liftsLeft>0){ let id=nextWorkoutId(); const names=[]; for(let i=0;i<liftsLeft;i++){ names.push(WMAP[id].name); id=WORKOUTS[(WORKOUTS.findIndex(x=>x.id===id)+1)%4].id; }
+  if(liftsLeft>0){ let id=nextWorkoutId(); const names=[]; for(let i=0;i<liftsLeft;i++){ names.push(WMAP[id].name); id=atWhere(WORKOUTS[(WORKOUTS.findIndex(x=>x.id===slotOf(id))+1)%4].id); }
     tips.push(liftsLeft>slots?`${liftsLeft} lifts are left but only ${slots} day${slots>1?"s":""} remain. Get in ${names.slice(0,slots).join(" and ")} and don't stack two days of heavy lower body.`:`${liftsLeft} lift${liftsLeft>1?"s":""} left this week: ${names.join(", then ")}. Spread them out with a rest day between lower days.`); }
   else tips.push("All 4 lifts are done this week. Use the remaining days for walking and recovery.");
   if(w.stepDays&&w.stepAvg<7000) tips.push(`Steps are averaging ${fmtK(w.stepAvg)} a day. Adding 2,000 more (a 15-20 minute walk after dinner) burns roughly ${fmtK(stepKcal(2000,m.cur))} kcal a day and helps blood sugar.`);
@@ -3959,7 +4060,7 @@ async function buildPlan(m,w){
   const homeMeals=c.homeMeals.length?c.homeMeals:["dinner"], homeLunch=homeMeals.includes("lunch");
   const recent=m.rows.filter(r=>r.date>=w.mon).map(r=>`${r.date}: ${r.logged?`${fmtK(r.t.kcal)} kcal, ${Math.round(r.t.p)}P/${r1(r.t.c)}C/${Math.round(r.t.f)}F, burn ~${fmtK(r.burn)}`:"no food logged"}; training: ${r.ex.items.join(", ")||"none"}; ketones: ${r.ket?r.ket.level:"not tested"}`).join("\n");
   const prompt=`${ctxText()}
-His program: 4 lifts a week rotating Lower 1, Upper 1, Lower 2, Upper 2, plus 2-3 cardio sessions (incline walks). Week ${weekNo(today())}, phase: ${phase(weekNo(today())).name}. Next lift in rotation: ${WMAP[nextWorkoutId()].name}.
+His program: 4 lifts a week rotating Lower 1, Upper 1, Lower 2, Upper 2, plus 2-3 cardio sessions (incline walks). ${isHome()?"He is training at home right now (dumbbells up to 50 lb, bench, bands, pull-up bar, jump rope): circuit versions of the same days with a jump rope or dumbbell swing finisher.":"He trains at the gym; home dumbbell circuit versions of each day are available."} Week ${weekNo(today())}, phase: ${phase(weekNo(today())).name}. Next lift in rotation: ${WMAP[nextWorkoutId()].name}.
 Targets: ${s.proteinMin}-${s.protein} g protein, max ${s.carbs} g net carbs, ~${s.fat} g fat, ${s.water} oz water.
 This week so far (lifts done ${w.lifts}/4, cardio ${w.cardio}):
 ${recent}
