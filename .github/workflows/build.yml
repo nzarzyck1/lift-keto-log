@@ -104,7 +104,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release create "v${{ steps.ver.outputs.v }}" lift-keto-log.apk \
-            --title "Lift + Keto app install ${{ steps.ver.outputs.v }}" \
+            --title "Wild Olive app install ${{ steps.ver.outputs.v }}" \
             --notes "Install this on your phone. Day-to-day changes arrive inside the app without reinstalling." --latest
 
   # Pull requests that touch the Android side: check that a test APK still builds. Publishes nothing.

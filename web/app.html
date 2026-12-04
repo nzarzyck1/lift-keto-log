@@ -1,35 +1,37 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="35">
-<title>Nathan's Lift & Keto Log</title>
+<meta name="app-version" content="36">
+<title>Wild Olive</title>
+<meta name="description" content="Rooted in grace. Growing with purpose.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1522" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F1E5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#20291F" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap">
 <style>
 /* Layout: one-column phone logbook, sticky header, fixed bottom tab bar; cards only for the active workout's exercises. */
-/* Look: a quiet sanctuary clinic. Warm white paper, deep navy ink, clinical teal for data and actions, liturgical gold for hierarchy. Serif headings, plain sans body, mono readouts. Follows the phone's light or dark setting. */
+/* Look: Wild Olive. Parchment and ancient olive, olive-leaf greens, antique gold for hierarchy, terracotta warmth. Cormorant Garamond headings, DM Sans interface, Lora for scripture. Deep Grove dark mode follows the phone's setting. */
 :root{
-  --bg:#f7f5f0; --surface:#ffffff; --sunk:#f2efe8; --ink:#16213a; --muted:#5d6676; --line:#e5e0d5;
-  --accent:#17707a; --accent-ink:#ffffff; --accent-soft:#e2efee;
-  --gold:#9c7a34; --gold-soft:#f5eedf;
-  --protein:#c0503b; --carb:#b0721a; --fat:#3a68b0; --water:#1a86a8; --ketone:#8a3f9e;
-  --good:#2b7a50; --warn:#a9650e; --bad:#bf3a2d;
-  --shadow:0 1px 2px rgba(22,33,58,.05),0 8px 24px rgba(22,33,58,.06);
+  --bg:#F7F1E5; --surface:#FFFCF5; --sunk:#EFE7D6; --ink:#20291F; --muted:#646D5A; --line:#E2D8C3;
+  --accent:#3D4933; --accent-ink:#F7F1E5; --accent-soft:#E7E9DA;
+  --leaf:#929D77; --gold:#8E7340; --gold-bright:#B99B60; --gold-soft:#F2E9D5; --terra:#AB755B;
+  --protein:#A55F44; --carb:#A27F36; --fat:#5A7686; --water:#4C8790; --ketone:#87577F;
+  --good:#4E6B3A; --warn:#A8742A; --bad:#A6483A;
+  --shadow:0 1px 2px rgba(32,41,31,.05),0 8px 24px rgba(32,41,31,.06);
   --display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
-  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --scripture:"Lora",Georgia,serif;
   --tabh:64px; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0e1522; --surface:#151f30; --sunk:#111a29; --ink:#ece8de; --muted:#9ba4b4; --line:#26324a;
-  --accent:#5cc4c4; --accent-ink:#052a2b; --accent-soft:#163a3d;
-  --gold:#d8b76e; --gold-soft:#2a2516;
-  --protein:#ff8f7f; --carb:#f5c15a; --fat:#8db3ff; --water:#62d0ea; --ketone:#d391ff;
-  --good:#62d197; --warn:#f0ad4e; --bad:#ff6f6f;
+  --bg:#20291F; --surface:#283326; --sunk:#1A2219; --ink:#F1EBDD; --muted:#A8B09A; --line:#36432F;
+  --accent:#AEBB8E; --accent-ink:#1A2219; --accent-soft:#313D2C;
+  --leaf:#929D77; --gold:#CFB37A; --gold-bright:#CFB37A; --gold-soft:#333020; --terra:#CF957A;
+  --protein:#D8957A; --carb:#D8B56A; --fat:#9DB7C6; --water:#86C0C6; --ketone:#C99BC2;
+  --good:#A9C68A; --warn:#E2B163; --bad:#E58B78;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
   color-scheme:dark;
 }}
@@ -336,7 +338,7 @@ nav.tabs button.sel{color:var(--accent);text-shadow:none;box-shadow:inset 0 2px 
 @media (max-width:380px){.readouts{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){h1::before{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* Body tab: watch recovery, sleep and effort */
+/* Restore tab: watch recovery, sleep and effort */
 .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .gauge svg{width:100%;max-width:150px;display:block;margin:0 auto}
 .gauge .gtrack{fill:none;stroke:var(--sunk);stroke-width:9;stroke-linecap:round}
@@ -363,6 +365,101 @@ ul.clist li.no{border-left-color:var(--bad)}
 ul.clist .fix{margin-top:6px;font-size:14px}
 ul.clist .fix .eyebrow{color:var(--accent);margin-right:4px}
 .coach{border-top-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+/* ---- Wild Olive finish (overrides the rules above) ---- */
+body{background:radial-gradient(900px 420px at 50% -200px,color-mix(in srgb,var(--leaf) 16%,transparent),transparent 70%) no-repeat,var(--bg)}
+h1{font-size:28px;font-weight:600;gap:9px;color:var(--accent)}
+h1::before{display:none}
+h1 .mark{width:30px;height:30px;flex:none;color:var(--accent)}
+h1 .mark .olv{fill:var(--gold-bright)}
+h2{font-size:27px;font-weight:600}
+h3{font-size:22px;font-weight:600}
+.eyebrow{color:var(--gold);letter-spacing:.13em}
+.num,.ro .v,.stat .v,.bar .lab b,.kcal b,.water b{font-family:var(--body);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat .v{font-weight:600}
+button,.btn{border-radius:14px}
+button.primary{box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 22%,transparent)}
+.panel,.hud,.ex,.nextup,.card{border-radius:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.hud{border-top:1px solid var(--line);padding:16px}
+.nextup{background:linear-gradient(165deg,var(--accent-soft),var(--surface) 62%)}
+.scrim{background:rgba(26,34,25,.45)}
+.toast{background:var(--accent);color:var(--accent-ink)}
+nav.tabs{box-shadow:0 -4px 20px rgba(32,41,31,.06)}
+nav.tabs button{font-size:10.5px;letter-spacing:0}
+nav.tabs button.sel{color:var(--accent);box-shadow:none}
+nav.tabs button.sel svg{background:var(--accent-soft);border-radius:10px;padding:2px 9px;box-sizing:content-box;margin-block:-2px}
+.tag{font-family:var(--body)}
+ul.tips li::before{content:"";width:6px;height:10px;border-radius:50%;background:var(--leaf);top:.5em;transform:rotate(30deg)}
+.phase{background:var(--accent-soft);color:var(--accent)}
+.chart .ln,.chart .def,.sw.def,.sw.ln{stroke:var(--accent)}
+.chart .def,.sw.def{fill:var(--leaf);background:var(--leaf)}
+.chart .ln{stroke:var(--accent)} .chart .end{fill:var(--gold-bright)}
+.sw.ln{background:var(--accent)} .sw.lnp{border-top-color:var(--accent)}
+.chart .sur,.sw.sur{fill:var(--terra);background:var(--terra)}
+
+/* The Grove */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 18px;background:linear-gradient(150deg,color-mix(in srgb,var(--leaf) 24%,var(--bg)),color-mix(in srgb,var(--leaf) 12%,var(--bg)));border:1px solid color-mix(in srgb,var(--leaf) 30%,var(--line));min-height:170px}
+.hero-txt{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;max-width:72%}
+.hero .eyebrow{color:var(--accent);opacity:.85}
+.hero-h{font-size:36px;line-height:1.02;font-weight:600;color:var(--accent);letter-spacing:-.005em}
+.hero-h em{font-style:italic;font-weight:500}
+.hero-sub{font-size:14px;color:var(--muted)}
+.season{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;margin-top:6px;font-size:12px;font-weight:600;letter-spacing:.02em;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--accent)}
+.season i{width:7px;height:7px;border-radius:50%;background:var(--gold-bright)}
+.hero-art{position:absolute;right:-6px;bottom:-14px;width:118px;height:auto;color:var(--leaf);opacity:.75}
+.card{padding:16px 16px 8px}
+.rlist{list-style:none;margin:8px 0 0;padding:0}
+.rrow{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:28px 1fr 28px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-height:52px}
+.rlist li:first-child .rrow{border-top:0}
+.rrow:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.ric svg{width:24px;height:24px;color:var(--accent);display:block}
+.rtx{display:flex;flex-direction:column;min-width:0;font-size:16px}
+.rtx small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rck{width:26px;height:26px;border-radius:50%;border:1.6px solid color-mix(in srgb,var(--leaf) 70%,var(--line));display:grid;place-items:center;color:var(--accent)}
+.rck svg{width:18px;height:18px}
+.rck.done{border-color:var(--accent);background:color-mix(in srgb,var(--leaf) 22%,transparent)}
+.rck.part{background:radial-gradient(circle,var(--leaf) 0 5px,transparent 5.5px)}
+.scripture{margin:0;border-radius:22px;padding:18px 18px 20px;background:#3D4933;color:#F7F1E5;box-shadow:var(--shadow)}
+.scripture .eyebrow{color:#D9C597;letter-spacing:.1em}
+.scripture blockquote{margin:8px 0 0;font-family:var(--scripture);font-style:italic;font-size:17px;line-height:1.5}
+@media (prefers-color-scheme:dark){.scripture{background:#2E3A2A;border:1px solid #3E4C38}}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trio > div{background:var(--sunk);border-radius:14px;padding:10px 10px 9px;min-width:0}
+.trio .k,.minis .k{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.trio .v{font-size:clamp(18px,5.4vw,24px);font-weight:600;line-height:1.2;white-space:nowrap}
+.trio .u{font-size:12px;color:var(--muted)}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.minis b{font-size:17px;font-weight:600;white-space:nowrap}
+.minis b small{font-size:12px;color:var(--muted);font-weight:500}
+.minis .ket{color:var(--ketone)}
+details.why{border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:8px}
+details.why summary{cursor:pointer;list-style:none;font-size:13.5px;font-weight:600;color:var(--accent);min-height:34px;display:flex;align-items:center;gap:6px}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+details.why[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+details.why[open] > :not(summary){margin-bottom:8px}
+
+/* Settings */
+.setintro{display:flex;flex-direction:column;gap:2px;padding:2px 2px 0}
+details.sgroup{border-radius:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+details.sgroup summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr 16px;gap:12px;align-items:center;padding:14px 16px;min-height:64px}
+details.sgroup summary::-webkit-details-marker{display:none}
+details.sgroup summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:20px}
+.sic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.sic svg{width:21px;height:21px}
+.stx{display:flex;flex-direction:column;min-width:0}
+.stx b{font-weight:600;font-size:16px}
+.stx small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{width:9px;height:9px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(-45deg);justify-self:center}
+details.sgroup[open] .chev{transform:rotate(45deg)}
+details.sgroup[open] summary{border-bottom:1px solid var(--line)}
+.sbody{padding:0 16px 4px}
+.sbody .panel{border:0;border-radius:0;box-shadow:none;background:transparent;padding:14px 0;border-top:1px solid var(--line)}
+.sbody .panel:first-child{border-top:0}
+.sbody .panel .eyebrow{color:var(--accent);letter-spacing:.06em;font-size:12px}
+.setfoot{display:flex;gap:12px;align-items:flex-start;padding:8px 4px}
+.setfoot .mark{width:36px;height:36px;flex:none;color:var(--accent)}
+.setfoot .mark .olv{fill:var(--gold-bright)}
+.setfoot b{font-family:var(--display);font-size:20px;font-weight:600;color:var(--accent)}
 /* Web portal on a computer (html.web is set by web.js): tabs become a left rail, wider column. */
 @media (min-width:900px){
 html.web{--rail:216px}
@@ -372,6 +469,7 @@ html.web nav.tabs{top:0;bottom:0;right:auto;width:var(--rail);display:flex;flex-
 html.web nav.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:8px 14px;border-radius:10px;font-size:15px}
 html.web nav.tabs button.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--gold)}
 html.web nav.tabs button svg{width:21px;height:21px}
+html.web nav.tabs button.sel svg{background:none;padding:0;margin:0}
 html.web .toast{bottom:28px;left:calc(50% + var(--rail)/2)}
 html.web .sheet{border-radius:18px;max-height:88%}
 html.web #sheet{padding-left:var(--rail)}
@@ -380,7 +478,7 @@ html.web #sheet{padding-left:var(--rail)}
 
 <div class="wrap">
   <header class="top">
-    <h1 id="hdr" style="white-space:nowrap">Lift + Keto</h1>
+    <h1 id="hdr" style="white-space:nowrap"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 51C24 43 35 31 46 14M46 14l3-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><g fill="currentColor"><ellipse rx="8.5" ry="3.9" transform="translate(48 13) rotate(-62)"/><ellipse rx="8" ry="3.8" transform="translate(37 17) rotate(-70)"/><ellipse rx="8" ry="3.8" transform="translate(48 25) rotate(-25)"/><ellipse rx="8" ry="3.8" transform="translate(28 27) rotate(-75)"/><ellipse rx="8" ry="3.8" transform="translate(40 36) rotate(-20)"/><ellipse rx="7.5" ry="3.6" transform="translate(19 38) rotate(-80)"/></g><g class="olv"><ellipse rx="3.6" ry="4.6" transform="translate(34 42) rotate(30)"/><ellipse rx="3.4" ry="4.4" transform="translate(24 48) rotate(30)"/></g></svg>Wild Olive</h1>
     <div class="sync" id="sync"><span class="dot"></span>Connecting…</div>
   </header>
 
@@ -1443,13 +1541,13 @@ build(); view = todayDay(); renderPlans(); renderTimes(); renderMoments(); rende
 
 </body></html></script>
 <nav class="tabs" aria-label="Sections">
-  <button data-tab="status" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 4 10 3-7 2 2h5"/></svg>Status</button>
-  <button data-tab="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Train</button>
-  <button data-tab="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 6V3M9 3h6"/></svg>Food</button>
-  <button data-tab="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 11.5h2.5l1-2 2 4 1-2h2.5"/></svg>Body</button>
-  <button data-tab="bible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5 2.5 2.5 0 0 0 6.5 24"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/><path d="M12 6.5v7M9.5 9h5"/></svg>Bible</button>
-  <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Log</button>
-  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Setup</button>
+  <button data-tab="status" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/></svg>Grove</button>
+  <button data-tab="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Strength</button>
+  <button data-tab="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5c-1.6-1.3-4.2-1.4-5.7.3C4.5 9.8 4.8 13.6 6.6 16.8 8 19.3 9.9 21.2 12 20.2c2.1 1 4-.9 5.4-3.4 1.8-3.2 2.1-7 .3-9-1.5-1.7-4.1-1.6-5.7-.3z"/><path d="M12 7.5c0-2.2 1-3.6 3-4.5"/></svg>Nourish</button>
+  <button data-tab="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10.5 10.5 5 20 4c-.8 9.4-6.3 15-15 15z"/><path d="M5 19l8.5-8.5"/></svg>Restore</button>
+  <button data-tab="bible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5H8a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2.5z"/><path d="M21.5 5H16a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h6.5z"/></svg>Root</button>
+  <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6.5-7.5-6.5 0 4.2 3 6.5 7.5 6.5z"/><path d="M12 14.5c0-4 3-6.5 7.5-6.5 0 4.2-3 6.5-7.5 6.5z"/></svg>Seasons</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 <div class="toast" id="toast" hidden></div>
 <div id="sheet" hidden></div>
@@ -1926,7 +2024,7 @@ function swPanel(){
   if(!swPlugin()) return "";
   const on=lsGet("lk-swater-on",false), i=waterInfo||{};
   return `<div class="panel"><div class="eyebrow">Watch water (Samsung Health)</div>
-    <div class="small">${on?`Connected. Water you log on your Galaxy Watch or in Samsung Health fills in on the Food tab by itself${i.swN!=null?` (last read found <b>${i.swN}</b> entr${i.swN===1?"y":"ies"} over 2 weeks)`:""}.`:"Samsung Health doesn't share water with other apps, so this reads it straight from Samsung Health. It needs Samsung Health's developer mode turned on once."}</div>
+    <div class="small">${on?`Connected. Water you log on your Galaxy Watch or in Samsung Health fills in on the Nourish tab by itself${i.swN!=null?` (last read found <b>${i.swN}</b> entr${i.swN===1?"y":"ies"} over 2 weeks)`:""}.`:"Samsung Health doesn't share water with other apps, so this reads it straight from Samsung Health. It needs Samsung Health's developer mode turned on once."}</div>
     ${on&&i.swErr?`<div class="small" style="color:var(--warn);overflow-wrap:anywhere">${esc(i.swErr)}</div>`:""}
     ${!on?`<div class="small muted">${esc(SW_HELP)}</div>`:""}
     <div class="row" style="gap:8px">${on?`<button id="swSync">Sync water now</button><button id="swOff">Turn off</button>`:`<button class="primary" id="swConnect">Connect watch water</button>`}</div>
@@ -1936,9 +2034,9 @@ function bindSwPanel(el){
   const S=swPlugin(); if(!S) return;
   const c=$("#swConnect",el); if(c) c.onclick=async()=>{ c.disabled=true; c.textContent="Asking Samsung Health…";
     const r=await timeLimit(S.requestPermission(),120000,"Samsung Health").catch(e=>({ok:false,error:String((e&&e.message)||e)}));
-    if(r&&r.ok&&r.granted){ lsSet("lk-swater-on",true); const n=await waterSync(true); toast(waterInfo&&waterInfo.swErr?"Connected, but reading failed. See Setup.":n?`Water updated for ${n} day${n>1?"s":""}`:"Watch water connected"); }
+    if(r&&r.ok&&r.granted){ lsSet("lk-swater-on",true); const n=await waterSync(true); toast(waterInfo&&waterInfo.swErr?"Connected, but reading failed. See Settings.":n?`Water updated for ${n} day${n>1?"s":""}`:"Watch water connected"); }
     else if(r&&r.ok) toast("Water permission wasn't given in Samsung Health");
-    else { waterInfo={...(waterInfo||{}),swErr:swErrText(r)}; lsSet("lk-water-info",waterInfo); toast("Samsung Health said no. See the note in Setup."); }
+    else { waterInfo={...(waterInfo||{}),swErr:swErrText(r)}; lsSet("lk-water-info",waterInfo); toast("Samsung Health said no. See the note in Settings."); }
     render(); };
   const sy=$("#swSync",el); if(sy) sy.onclick=async()=>{ sy.disabled=true; sy.textContent="Syncing…"; const n=await waterSync(true); toast(waterInfo&&waterInfo.swErr?"Couldn't read watch water":n?`Water updated for ${n} day${n>1?"s":""}`:"Water is up to date"); render(); };
   const off=$("#swOff",el); if(off) off.onclick=()=>{ lsSet("lk-swater-on",false); toast("Watch water turned off"); render(); };
@@ -1950,7 +2048,7 @@ function hcWaterPanel(){
   if(!waterPlugin()) return "";
   const on=lsGet("lk-water-on",false);
   return `<div class="panel"><div class="eyebrow">Water from other apps</div>
-    <div class="small">${on?`Connected. Water logged in apps that share it fills in on its own${waterInfo&&waterInfo.at?` (last read ${new Date(waterInfo.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})})`:""}.`:"Connect once and water logged in apps that share it (like Google Health) shows up on the Food tab by itself."}</div>
+    <div class="small">${on?`Connected. Water logged in apps that share it fills in on its own${waterInfo&&waterInfo.at?` (last read ${new Date(waterInfo.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})})`:""}.`:"Connect once and water logged in apps that share it (like Google Health) shows up on the Nourish tab by itself."}</div>
     ${waterInfo&&waterInfo.err?`<div class="small" style="color:var(--warn)">Last try didn't work: ${esc(waterInfo.err)}</div>`:""}
     ${on&&waterInfo&&!waterInfo.err&&waterInfo.n!=null?`<div class="small">Last read found <b>${waterInfo.n}</b> water entr${waterInfo.n===1?"y":"ies"} in Health Connect${waterInfo.days?` across ${waterInfo.days} day${waterInfo.days>1?"s":""}`:""}.${Object.keys(waterInfo.by||{}).length?` Today: ${Object.entries(waterInfo.by).map(([k,v])=>`${esc(k)} ${Math.round(v)} oz`).join(" · ")}.`:" None for today."}</div>`:""}
     ${on&&waterInfo&&waterInfo.n===0?`<div class="small" style="color:var(--warn)">No other app has shared any water yet. Samsung Health keeps water to itself (it shares steps, heart, sleep and workouts with Health Connect, but not water), so watch water comes through the Watch water (Samsung Health) panel above instead.</div>`:""}
@@ -2023,7 +2121,7 @@ function stepsPanel(){
     <div class="small muted">Samsung Health sends steps to Health Connect every so often, so today's count can lag a bit. Opening Samsung Health makes it send right away.</div></div>`;
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(()=>stepSync().then(n=>{ if(n) render(); }),1500); });
-/* ---------- Watch insights: the Body tab ---------- */
+/* ---------- Watch insights: the Restore tab ---------- */
 // Galaxy Watch -> Samsung Health -> Health Connect -> the app's own Vitals plugin (app install 4+).
 // Each day becomes one small synced doc "w-YYYY-MM-DD" with the raw summary (resting HR, HRV, sleep
 // stages, heart-rate load, workouts). Recovery, strain and sleep scores are worked out here when the
@@ -2129,7 +2227,7 @@ function vitDigest(raw,dates){
 }
 const vitSame=(a,b)=>{ if(!a||!b) return false; const {ts:x,...A}=a, {ts:y,...B}=b; return JSON.stringify(A)===JSON.stringify(B); };
 /* ---------- Smart scale (FitDays) straight from Health Connect, separate from the watch ----------
-   Weigh-ins fill the day's weight (Food tab, Status weight chart, burn and projection) and the scale's
+   Weigh-ins fill the day's weight (Nourish tab, Grove weight chart, burn and projection) and the scale's
    body readings (body fat, fat-free mass, bone, water, BMR) fill the day's body composition. A weight you
    typed yourself is never overwritten; one that came from the scale is replaced by the newer reading. */
 let scaleBusy=null, scaleInfo=lsGet("lk-scale-info",null);
@@ -2178,7 +2276,7 @@ function scalePanel(){
   const lw=scaleInfo&&scaleInfo.last;
   return `<div class="panel"><div class="eyebrow">Smart scale (FitDays)</div>
     <div class="small">${on?`Connected. Each weigh-in fills your weight log and body composition on its own when the app opens.${i.at?` Last read ${new Date(i.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`:""}${lw?` Latest weigh-in: <b>${lw.w} lb</b> on ${esc(fmtShort(lw.date))}${lw.src?` from ${esc(lw.src)}`:""}.${lw.kept!=null?` You typed ${lw.kept} lb for that day afterwards, so your typed weight is kept.`:""}`:i.at&&i.found&&!i.found.weight?` The last read found no weigh-ins in Health Connect. Open FitDays once so it sends your latest weigh-in, then tap Sync scale now.`:""}`
-      :"Connect once and every FitDays weigh-in that reaches Health Connect fills your weight log (Food tab, Status weight chart and projection) and body composition by itself."}</div>
+      :"Connect once and every FitDays weigh-in that reaches Health Connect fills your weight log (Nourish tab, Grove weight chart and projection) and body composition by itself."}</div>
     ${oldInstall?`<div class="small" style="color:var(--warn)">Install the newest app file from the install page first, so the app is allowed to read body fat, BMR, bone, water and fat-free mass.</div>`:""}
     ${i.err?`<div class="small" style="color:var(--warn)">Last try didn't work: ${esc(i.err)}</div>`:""}
     ${on&&notAllowed.length?`<div class="small" style="color:var(--warn)">Not allowed yet: ${esc(notAllowed.join(", "))}. Tap Allow more and switch them on.</div>`:""}
@@ -2306,9 +2404,9 @@ function stageBar(sl){
 }
 const bodyUi={date:null, coachBusy:false, coachErr:""};
 function bodyConnectHtml(){
-  if(WEB) return vitals().length?"":`<div class="panel"><div class="eyebrow">Watch data</div><div class="small">Your watch data comes from the phone app. Open it on your phone, go to the Body tab and tap <b>Connect watch data</b>. It shows up here after the phone syncs.</div></div>`;
+  if(WEB) return vitals().length?"":`<div class="panel"><div class="eyebrow">Watch data</div><div class="small">Your watch data comes from the phone app. Open it on your phone, go to the Restore tab and tap <b>Connect watch data</b>. It shows up here after the phone syncs.</div></div>`;
   if(!window.NATIVE) return `<div class="panel"><div class="small">Watch data needs the Android app.</div></div>`;
-  if(!vitPlugin()) return `<div class="panel"><div class="eyebrow">One-time update</div><div class="small">Reading your watch's heart rate, sleep and workouts needs the newest app install. Open <b>Setup</b> and tap <b>Get the new install</b> (or Check for updates first). Your log stays as it is.</div></div>`;
+  if(!vitPlugin()) return `<div class="panel"><div class="eyebrow">One-time update</div><div class="small">Reading your watch's heart rate, sleep and workouts needs the newest app install. Open <b>Settings › Backup and app</b> and tap <b>Get the new install</b> (or Check for updates first). Your log stays as it is.</div></div>`;
   const on=lsGet("lk-vit-on",false);
   if(!on) return `<div class="panel"><div class="eyebrow">Connect your Galaxy Watch</div><div class="small">The app reads heart rate, resting heart rate, HRV, sleep stages, workouts, calories, blood oxygen and breathing rate that Samsung Health puts into Health Connect. Allow them all on the next screen.</div><button class="primary" id="vConnect">Connect watch data</button><div class="small muted">In Samsung Health, open Settings, then Health Connect, and make sure heart rate, sleep and exercise are allowed to sync.</div></div>`;
   return "";
@@ -2472,7 +2570,7 @@ function bodyGauges(sc){
       ${gauge(sc&&sc.strain!=null?sc.strain*5:null,"Strain",sc&&sc.strain!=null?String(sc.strain):"—",sc?`aim ${sc.target[0]}-${sc.target[1]} today`:"no heart data","var(--accent)")}
     </div>`;
 }
-// Status tab: the three watch scores from the top of the Body tab
+// Grove: the three watch scores from the top of the Restore tab
 function bodyMini(){
   const t=today(); const sc=scores(t)||scores(addDays(t,-1)); if(!sc) return "";
   return `<div class="hud">
@@ -2555,7 +2653,7 @@ function keyStatus(){
   const k=keyRaw(), synced=k&&k===(lsGet(AKS,"")||"")&&cloudMeta.apikey;
   if(synced) return "API key: saved to your account, so every device you sign in on uses it.";
   if(k) return "API key: on this device, going up to your account on the next sync. Tap Sync now to send it.";
-  return "API key: none in your account yet. On the device that has it, open Setup and tap Sync now (that device needs app version 22 or newer).";
+  return "API key: none in your account yet. On the device that has it, open Settings and tap Sync now (that device needs app version 22 or newer).";
 }
 function cloudSignOut(){ if(WEB){ try{ localStorage.removeItem(AK); }catch(e){} lsSet(AKS,""); } cloudSess=null; cloudMeta={}; cloudQ={}; cloudCursor=""; cloudSave(); }
 function cloudMark(id){
@@ -3014,8 +3112,8 @@ async function askClaude(prompt,images){
 }
 function aiError(e){
   const c=e&&e.code;
-  if(c==="no_key") return "Add your Anthropic API key in the Setup tab to use photos and Claude's suggestions.";
-  if(c==="bad_key") return "Your Anthropic API key was turned down. Check it in the Setup tab.";
+  if(c==="no_key") return "Add your Anthropic API key in Settings to use photos and Claude's suggestions.";
+  if(c==="bad_key") return "Your Anthropic API key was turned down. Check it in Settings.";
   if(c==="no_credit") return "Your Anthropic account is out of credit. Add credit at console.anthropic.com, then try again.";
   if(c==="offline") return "No internet connection. Try again when you're back online.";
   if(c==="not_granted") return "This needs permission to use Claude. Open the app in Claude, tap the button again and choose Allow.";
@@ -3331,8 +3429,30 @@ function renderLog(){
 
 /* ---------- Render: Settings ---------- */
 function renderMore(){
-  const el=$("#v-more"); const s=settings();
-  el.innerHTML=`${cloudPanel()}${window.NATIVE?NATIVE.setupHtml():""}${scalePanel()}${waterPanel()}${stepsPanel()}
+  const el=$("#v-more"); const s=settings(); const t=travelCfg();
+  // The phone/web layer hands over its own panels; sort them into the right groups by their heading
+  const nat={conn:"",claude:"",app:""};
+  if(window.NATIVE){ const tmp=document.createElement("div"); tmp.innerHTML=NATIVE.setupHtml();
+    tmp.querySelectorAll(".panel").forEach(p=>{ const h=(p.querySelector(".eyebrow")||{}).textContent||"";
+      nat[/claude/i.test(h)?"claude":/^\s*(app|web version)\s*$/i.test(h)?"app":"conn"]+=p.outerHTML; }); }
+  const open=lsGet("lk-set-open",{});
+  const nConn=["lk-hc-on","lk-swater-on","lk-water-on","lk-scale-on"].filter(k=>lsGet(k,false)).length;
+  let hasKey=false; try{ hasKey=!!(localStorage.getItem("lk-api-key")||"").trim(); }catch(e){}
+  const ver=+(window.NATIVE&&NATIVE.version)||+(document.querySelector('meta[name="app-version"]')||{}).content||"";
+  const IC={
+    acct:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    conn:'<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/>',
+    claude:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+    goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    travel:'<path d="M3 11l18-7-7 18-2.5-8.5z"/>',
+    backup:'<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  };
+  const grp=(id,title,sub,body)=>body.trim()?`<details class="sgroup" data-g="${id}" ${open[id]?"open":""}><summary><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[id]}</svg></span><span class="stx"><b>${title}</b><small>${sub}</small></span><span class="chev" aria-hidden="true"></span></summary><div class="sbody">${body}</div></details>`:"";
+  el.innerHTML=`<div class="setintro"><h2>Settings</h2><div class="small muted">Tap a section to open it. Changes save as you go.</div></div>
+  ${grp("acct","Account and sync",cloudOn()?`Signed in as ${esc(cloudSess.email||"you")}`:"Not signed in yet",cloudPanel())}
+  ${grp("conn","Health connections",WEB?"Steps, water and scale come from your phone":nConn?`${nConn} connected`:"Watch, scale and water",nat.conn+scalePanel()+waterPanel()+stepsPanel())}
+  ${grp("claude","Claude for photos and plans",hasKey?"API key saved":"Add your Anthropic API key",nat.claude)}
+  ${grp("goals","Goals and body",`${s.protein} g protein · ${s.carbs} g carbs · goal ${s.goalWeight} lb`,`
   <div class="panel">
     <div class="eyebrow">Daily targets</div>
     <div class="grid2">
@@ -3342,47 +3462,49 @@ function renderMore(){
       <label class="f">Fat (g)<input id="s-fat" inputmode="numeric" value="${s.fat}"></label>
       <label class="f">Water (oz)<input id="s-water" inputmode="numeric" value="${s.water}"></label>
     </div>
-    <div class="small muted">Defaults follow your plan: 170-190 g protein, under 25 g net carbs for ketosis, and fat as the flexible dial. With tirzepatide cutting appetite, hitting protein matters more than hitting fat.</div>
+    <div class="small muted">170-190 g protein, under 25 g net carbs for ketosis, and fat as the flexible dial. With tirzepatide cutting appetite, protein matters more than fat.</div>
   </div>
   <div class="panel">
-    <div class="eyebrow">Program</div>
+    <div class="eyebrow">You and your program</div>
     <div class="grid2">
-      <label class="f">Program start date<input id="s-startDate" type="date" value="${s.startDate}"></label>
-      <label class="f">First workout<select id="s-firstWorkout">${WORKOUTS.map(w=>`<option value="${w.id}" ${w.id===s.firstWorkout?"selected":""}>${w.name}</option>`).join("")}</select></label>
       <label class="f">Start weight (lb)<input id="s-startWeight" inputmode="decimal" value="${s.startWeight}"></label>
       <label class="f">Goal weight (lb)<input id="s-goalWeight" inputmode="decimal" value="${s.goalWeight}"></label>
       <label class="f">Height (inches)<input id="s-heightIn" inputmode="decimal" value="${s.heightIn??""}" placeholder="e.g. 70 for 5'10&quot;"></label>
       <label class="f">Age<input id="s-age" inputmode="numeric" value="${s.age??""}" placeholder="years"></label>
+      <label class="f">Program start date<input id="s-startDate" type="date" value="${s.startDate}"></label>
+      <label class="f">First workout<select id="s-firstWorkout">${WORKOUTS.map(w=>`<option value="${w.id}" ${w.id===s.firstWorkout?"selected":""}>${w.name}</option>`).join("")}</select></label>
     </div>
-    <div class="small muted">The start date sets your week number and phase (on-ramp weeks 1-2, build, deload). After your first logged workout, the app always queues the next one in the rotation.</div>
-  </div>
-  ${(()=>{ const t=travelCfg(); return `<div class="panel">
-    <div class="eyebrow">Home and work travel</div>
+    <div class="small muted">The start date sets your week number and season (on-ramp weeks 1-2, build, deload). After your first logged workout, the next one in the rotation is always queued.</div>
+  </div>`)}
+  ${grp("travel","Home and work travel",t.home||t.perDiem!=null?[t.home?"Home set":"",t.perDiem!=null?`$${t.perDiem} per diem`:""].filter(Boolean).join(" · "):"Home address, per diem and company rules",`
+  <div class="panel">
     <label class="f">Home address<input id="t-home" value="${esc(t.home)}" placeholder="e.g. 123 Main St, Coralville IA 52241" autocomplete="street-address"></label>
     <label class="f">Company<input id="t-company" value="${esc(t.company)}" placeholder="who you travel for"></label>
     <div class="grid2">
       <label class="f">Meal per diem ($ a day)<input id="t-perDiem" inputmode="decimal" value="${t.perDiem??""}" placeholder="e.g. 59"></label>
       <label class="f">On travel days<select id="t-travelPct">${[100,75,50].map(n=>`<option value="${n}" ${t.travelPct===n?"selected":""}>${n===100?"Full per diem":n+"% first &amp; last day"}</option>`).join("")}</select></label>
     </div>
-    <label class="f">Company rules for meals and travel<textarea id="t-policy" rows="3" placeholder="e.g. No alcohol on the per diem. Keep receipts over $25. Breakfast provided at the hotel doesn't count against per diem.">${esc(t.policy)}</textarea></label>
-    <div class="small muted">Claude uses these on every plan: your home address for home days, and your per diem and company rules for picking road meals on hotel days.</div>
-  </div>`; })()}
-  <button class="primary" id="ssave">Save settings</button>
+    <label class="f">Company rules for meals and travel<textarea id="t-policy" rows="3" placeholder="e.g. No alcohol on the per diem. Keep receipts over $25.">${esc(t.policy)}</textarea></label>
+    <div class="small muted">Claude uses your home address on home days, and your per diem and company rules to pick road meals on hotel days.</div>
+  </div>`)}
+  ${grp("backup","Backup and app",ver?`Version ${ver}`:"Export or restore your log",`
   <div class="panel">
     <div class="eyebrow">Backup</div>
-    <div class="small muted">${WEB?"Your log is saved in this browser and, once you sign in above, in your account. Export a copy whenever you like.":window.NATIVE?"Your log is saved on this phone. Export a backup now and then and keep it in Google Drive or your Files app, so a lost or reset phone doesn't lose your history.":"Your log saves to your claude.ai account, so it's there on any phone or computer where you're signed in. Export a copy whenever you like."}</div>
+    <div class="small muted">${WEB?"Your log is saved in this browser and, once you sign in, in your account. Export a copy whenever you like.":window.NATIVE?"Your log is saved on this phone (and in your account once signed in). Export a backup now and then and keep it in Google Drive or Files.":"Your log saves to your claude.ai account. Export a copy whenever you like."}</div>
     <div class="row"><button id="exJson">Export backup (.json)</button><button id="exCsv">Export sets (.csv)</button></div>
     <label class="f">Restore from a backup file<input type="file" id="imp" accept=".json,application/json"></label>
     <textarea id="dump" hidden readonly></textarea>
-  </div>
-  <div class="small muted">Workouts come from your Fat-Loss Training Plan. This is a training log, not medical advice.</div>`;
-  $("#ssave",el).onclick=()=>{
+  </div>${nat.app}`)}
+  <div class="setfoot">${OLIVE_MARK}<div><b>Wild Olive</b><div class="small muted">Rooted in grace. Growing with purpose.</div><div class="small muted">Workouts follow your Fat-Loss Training Plan. A training log, not medical advice.</div></div></div>`;
+  el.querySelectorAll("details.sgroup").forEach(d=>d.addEventListener("toggle",()=>{ const o=lsGet("lk-set-open",{}); o[d.dataset.g]=d.open; lsSet("lk-set-open",o); }));
+  const saveSettings=()=>{
     const n={...(view().settings||{})};
     ["protein","proteinMin","carbs","fat","water","startWeight","goalWeight","heightIn","age"].forEach(k=>{const v=numv($("#s-"+k,el).value); if(v!=null) n[k]=v;});
     n.startDate=$("#s-startDate",el).value||DEFAULTS.startDate; n.firstWorkout=$("#s-firstWorkout",el).value;
-    n.travel={home:$("#t-home",el).value.trim(), company:$("#t-company",el).value.trim(), perDiem:numv($("#t-perDiem",el).value), travelPct:+$("#t-travelPct",el).value, policy:$("#t-policy",el).value.trim()};
-    put("settings",n); toast("Settings saved");
+    n.travel={...(n.travel||{}),home:$("#t-home",el).value.trim(), company:$("#t-company",el).value.trim(), perDiem:numv($("#t-perDiem",el).value), travelPct:+$("#t-travelPct",el).value, policy:$("#t-policy",el).value.trim()};
+    put("settings",n); toast("Saved");
   };
+  el.querySelectorAll('[id^="s-"],[id^="t-"]').forEach(i=>i.addEventListener("change",saveSettings));
   const save=async(filename,data)=>{
     try{ const dl=await claude.use("downloads"); if(dl){ await dl.save({filename,data}); return; } }catch(e){ if(e&&e.code==="declined") return; }
     const ta=$("#dump",el); ta.hidden=false; ta.value=data; ta.select(); toast("Copy the text below to keep it");
@@ -3398,7 +3520,7 @@ function renderMore(){
     try{ const data=JSON.parse(await f.text()); let n=0;
       for(const [k,v] of Object.entries(data)){ if(v&&typeof v==="object"&&(/^(s-|d-|a-|k-|i-)/.test(k)||k==="settings"||k==="bible")){ pending[k]=v; n++; } }
       lsSet(PENDING,pending); render(); await flush(); toast("Restored "+n+" entries");
-    }catch(err){ toast("That file isn't a Lift Log backup"); }
+    }catch(err){ toast("That file isn't a Wild Olive backup"); }
   };
   if(window.NATIVE) NATIVE.bindSetup(el);
   bindWaterPanel(el); bindScalePanel(el);
@@ -3454,7 +3576,7 @@ const WHERE=[["home","Home"],["hotel","Hotel"],["fly-out","Flying out to site"],
 const ROOM=[["fridge","Mini fridge"],["bigfridge","Full-size fridge"],["freezer","Freezer"],["microwave","Microwave"],["stovetop","Stovetop"],["oven","Oven"],["kitchen","Full kitchen (pots, pans, utensils)"],["breakfast","Free hotel breakfast"],["gym","Hotel gym"]];
 const MEALS=[["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"]];
 function planCfg(){ const c=settings().plan||{}; return {days:c.days||7, where:c.where||{}, room:c.room||["fridge","microwave"], notes:c.notes||"", hotel:c.hotel||"", site:c.site||"", airports:c.airports||"", eatOut:c.eatOut||["lunch","dinner"], homeMeals:c.homeMeals||["breakfast","lunch","dinner"], avoid:c.avoid||"", drive:c.drive||10, snack:c.snack??"1/4 cup macadamia nuts + a salami and provolone snack pack", week:c.week||""}; }
-// Home address, per diem and company rules live in Setup (settings.travel) and apply to every trip.
+// Home address, per diem and company rules live in Settings (settings.travel) and apply to every trip.
 function travelCfg(){ const t=settings().travel||{}; return {home:t.home||"", company:t.company||"", perDiem:t.perDiem??null, travelPct:t.travelPct??75, policy:t.policy||""}; }
 const TRIPTEXT=[["hotel","Hotel address (or name and town)","e.g. Hampton Inn, 1400 S Dayton Ave, Ames IA"],["site","Job address","e.g. 2100 Airport Rd, Ames IA"]];
 const FLYTEXT=[["airports","Airports and flight times","e.g. CID 6:10 am → DFW, layover, → AMA"]];
@@ -3567,7 +3689,7 @@ function ruleTips(m,w){
     tips.push(liftsLeft>slots?`${liftsLeft} lifts are left but only ${slots} day${slots>1?"s":""} remain. Get in ${names.slice(0,slots).join(" and ")} and don't stack two days of heavy lower body.`:`${liftsLeft} lift${liftsLeft>1?"s":""} left this week: ${names.join(", then ")}. Spread them out with a rest day between lower days.`); }
   else tips.push("All 4 lifts are done this week. Use the remaining days for walking and recovery.");
   if(w.stepDays&&w.stepAvg<7000) tips.push(`Steps are averaging ${fmtK(w.stepAvg)} a day. Adding 2,000 more (a 15-20 minute walk after dinner) burns roughly ${fmtK(stepKcal(2000,m.cur))} kcal a day and helps blood sugar.`);
-  else if(!w.stepDays) tips.push(WEB?"Steps come from your phone. Open the phone app and turn on Samsung Health steps in Setup so your burn and projection count your walking.":window.NATIVE?"Turn on Samsung Health steps in the Setup tab so your burn and projection count your walking.":"Enter your Samsung Health steps each evening (or snap a screenshot) so your burn and projection count your walking.");
+  else if(!w.stepDays) tips.push(WEB?"Steps come from your phone. Open the phone app and turn on Samsung Health steps in Settings so your burn and projection count your walking.":window.NATIVE?"Turn on Samsung Health steps in Settings so your burn and projection count your walking.":"Enter your Samsung Health steps each evening (or snap a screenshot) so your burn and projection count your walking.");
   if(w.cardio<2) tips.push(`${2-w.cardio} more cardio session${2-w.cardio>1?"s":""} to reach 2 this week. A 25 minute incline walk after a lift counts.`);
   if(w.pAvg!=null&&w.pAvg<s.proteinMin) tips.push(`Protein is averaging ${Math.round(w.pAvg)} g, under your ${s.proteinMin} g minimum. Start each day with a protein shake or eggs, and lead every meal with meat.`);
   else if(w.pAvg!=null) tips.push(`Protein is averaging ${Math.round(w.pAvg)} g. Keep it there.`);
@@ -3615,7 +3737,7 @@ function bodyCompHtml(date){
   const shotBtn=`<button class="bodyShot" data-date="${date}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>Read FitDays screenshot</button>`;
   const editBtn=`<button class="bodyEdit" data-date="${date}">${b?"Edit":"Type it in"}</button>`;
   if(!b) return `<div class="bodycomp"><div class="eyebrow">Body composition</div>
-    <div class="small muted">${WEB?"Weigh-ins from your FitDays scale arrive here from your phone.":lsGet("lk-scale-on",false)||lsGet("lk-vit-on",false)?"Weigh in on your FitDays scale and body fat, fat-free mass, bone, water and BMR show up here on their own.":"Connect your scale under Setup › Smart scale and every FitDays weigh-in shows up here on its own."} Muscle, visceral fat, protein and body age can't travel through Health Connect; if you ever want them, a FitDays screenshot fills them in.</div>
+    <div class="small muted">${WEB?"Weigh-ins from your FitDays scale arrive here from your phone.":lsGet("lk-scale-on",false)||lsGet("lk-vit-on",false)?"Weigh in on your FitDays scale and body fat, fat-free mass, bone, water and BMR show up here on their own.":"Connect your scale under Settings › Health connections › Smart scale and every FitDays weigh-in shows up here on its own."} Muscle, visceral fat, protein and body age can't travel through Health Connect; if you ever want them, a FitDays screenshot fills them in.</div>
     <div class="row" style="gap:8px">${shotBtn}${editBtn}</div></div>`;
   const cells=BODY_FIELDS.filter(f=>b.v[f.k]!=null).map(f=>{
     const v=b.v[f.k], p=b.from[f.k]==="calc"?null:bodyPrev(date,f.k);
@@ -3672,7 +3794,7 @@ function saveBodySheet(){
   if(s.weight>0&&s.weight!==dd.weight){ doc.weight=s.weight; delete doc.weightSrc; if(s.src&&!s.manual) doc.weightSrc=s.src; }
   closeSheet(); put("d-"+date,doc); toast(has?"Body composition saved":"Saved");
 }
-// One line for the Status tab: how fat and muscle have moved since your first scale reading
+// One line for the Grove: how fat and muscle have moved since your first scale reading
 function bodyTrendText(){
   const days=allDays().filter(d=>bodyComp(d.date)).map(d=>({date:d.date,b:bodyComp(d.date)})); if(!days.length) return "";
   const last=days[0], first=days[days.length-1];
@@ -3706,6 +3828,56 @@ Respond with only JSON: {"days": [{"date": "YYYY-MM-DD" or null, "steps": number
     drawSheet(); };
   s.retry=run; run();
 }
+/* ---------- The Grove (Status): greeting, season, daily rhythms and scripture ---------- */
+const VERSES=[
+ {r:"Psalm 52:8",t:"But I am like a green olive tree in the house of God: I trust in the mercy of God for ever and ever."},
+ {r:"Romans 11:17",t:"And if some of the branches be broken off, and thou, being a wild olive tree, wert graffed in among them, and with them partakest of the root and fatness of the olive tree;"},
+ {r:"Romans 11:18",t:"Boast not against the branches. But if thou boast, thou bearest not the root, but the root thee."},
+ {r:"Hosea 14:6",t:"His branches shall spread, and his beauty shall be as the olive tree, and his smell as Lebanon."},
+ {r:"John 15:5",t:"I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit: for without me ye can do nothing."},
+ {r:"Psalm 1:3",t:"And he shall be like a tree planted by the rivers of water, that bringeth forth his fruit in his season; his leaf also shall not wither; and whatsoever he doeth shall prosper."},
+ {r:"Jeremiah 17:8",t:"For he shall be as a tree planted by the waters, and that spreadeth out her roots by the river, and shall not see when heat cometh, but her leaf shall be green."},
+ {r:"Colossians 2:7",t:"Rooted and built up in him, and stablished in the faith, as ye have been taught, abounding therein with thanksgiving."},
+ {r:"Galatians 6:9",t:"And let us not be weary in well doing: for in due season we shall reap, if we faint not."},
+ {r:"Isaiah 40:31",t:"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."},
+ {r:"3 John 1:2",t:"Beloved, I wish above all things that thou mayest prosper and be in health, even as thy soul prospereth."},
+ {r:"1 Corinthians 6:19",t:"What? know ye not that your body is the temple of the Holy Ghost which is in you, which ye have of God, and ye are not your own?"},
+ {r:"Philippians 4:13",t:"I can do all things through Christ which strengtheneth me."},
+ {r:"Lamentations 3:22-23",t:"It is of the LORD'S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."},
+];
+function verseOfDay(){ const n=Math.floor((parseYmd(today())-new Date(2026,0,1))/864e5); const L=VERSES.length; return VERSES[((n%L)+L)%L]; }
+function greeting(){ const h=new Date().getHours(); return h<5?"Good evening":h<12?"Good morning":h<17?"Good afternoon":"Good evening"; }
+// Seasons of Growth: the training phase (and nearness to goal) mapped to a season of the year
+function seasonNow(m,s){
+  const ph=phase(weekNo(today())).name;
+  if(m&&s&&m.cur-s.goalWeight<=5) return {season:"Autumn",name:"Harvest",h1:"Your efforts are",h2:"bearing fruit.",sub:"Recognize how far you've come and what has changed."};
+  if(ph==="On-ramp") return {season:"Spring",name:"Renewal",h1:"You don't have to begin",h2:"perfectly to grow.",sub:"Establish new habits and reconnect with your purpose."};
+  if(ph==="Deload") return {season:"Winter",name:"Restoration",h1:"Rest, and",h2:"be restored.",sub:"Recover, reflect and prepare for new growth."};
+  return {season:"Summer",name:"Growth",h1:"Flourish in",h2:"this season.",sub:"Develop strength, momentum and consistency."};
+}
+function bibleReadToday(){
+  const b=view().bible; if(!b||!b.start) return false;
+  const d=Math.round((parseYmd(today())-parseYmd(b.start))/864e5)+1;
+  const got=((b.progress||{})[b.plan||"balanced"]||{})[d]; return !!(got&&got.length);
+}
+const RIC={
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5H8a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2.5z"/><path d="M21.5 5H16a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h6.5z"/></svg>',
+  move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5c-1.6-1.3-4.2-1.4-5.7.3C4.5 9.8 4.8 13.6 6.6 16.8 8 19.3 9.9 21.2 12 20.2c2.1 1 4-.9 5.4-3.4 1.8-3.2 2.1-7 .3-9-1.5-1.7-4.1-1.6-5.7-.3z"/><path d="M12 7.5c0-2.2 1-3.6 3-4.5"/></svg>',
+  water:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
+};
+function rhythms(tr,s,m,water){
+  const moved=tr.ex.items.length>0||tr.steps>=8000, foodIn=(day(today()).foods||[]).length>0;
+  const nourished=foodIn&&tr.t.c<=s.carbs&&tr.t.p>=s.proteinMin;
+  return [
+    {label:"Root yourself in Scripture",icon:RIC.book,go:"bible",st:bibleReadToday()?"done":"",sub:bibleReadToday()?"Today's reading is checked off":"Return to the source that sustains you"},
+    {label:"Move with intention",icon:RIC.move,go:"train",st:moved?"done":tr.steps>0?"part":"",sub:tr.ex.items.length?tr.ex.items.join(", "):tr.steps?`${fmtK(tr.steps)} steps so far`:"A lift, a walk or 8,000 steps"},
+    {label:"Nourish your body",icon:RIC.food,go:"food",st:nourished?"done":foodIn?"part":"",sub:foodIn?`${Math.round(tr.t.p)} g protein · ${r1(tr.t.c)} g net carbs`:`${s.proteinMin}+ g protein, under ${s.carbs} g carbs`},
+    {label:"Water your roots",icon:RIC.water,go:"food",st:water>=s.water?"done":water>0?"part":"",sub:`${water} of ${s.water} oz`},
+  ];
+}
+const OLIVE_MARK='<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 51C24 43 35 31 46 14M46 14l3-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><g fill="currentColor"><ellipse rx="8.5" ry="3.9" transform="translate(48 13) rotate(-62)"/><ellipse rx="8" ry="3.8" transform="translate(37 17) rotate(-70)"/><ellipse rx="8" ry="3.8" transform="translate(48 25) rotate(-25)"/><ellipse rx="8" ry="3.8" transform="translate(28 27) rotate(-75)"/><ellipse rx="8" ry="3.8" transform="translate(40 36) rotate(-20)"/><ellipse rx="7.5" ry="3.6" transform="translate(19 38) rotate(-80)"/></g><g class="olv"><ellipse rx="3.6" ry="4.6" transform="translate(34 42) rotate(30)"/><ellipse rx="3.4" ry="4.4" transform="translate(24 48) rotate(30)"/></g></svg>';
+const OLIVE_ART='<svg class="hero-art" viewBox="0 0 120 160" aria-hidden="true"><path d="M20 158C46 118 70 74 112 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><g fill="currentColor"><ellipse rx="17" ry="7.5" transform="translate(100 30) rotate(-55)"/><ellipse rx="17" ry="7.5" transform="translate(78 42) rotate(-80)"/><ellipse rx="17" ry="7.5" transform="translate(104 62) rotate(-20)"/><ellipse rx="17" ry="7.5" transform="translate(58 72) rotate(-85)"/><ellipse rx="17" ry="7.5" transform="translate(86 92) rotate(-15)"/><ellipse rx="16" ry="7" transform="translate(40 104) rotate(-88)"/><ellipse rx="16" ry="7" transform="translate(66 124) rotate(-12)"/></g></svg>';
 function renderStatus(){
   weeklyReset();
   const el=$("#v-status"); const s=settings(); const m=model(); const w=weekSummary(m);
@@ -3718,60 +3890,92 @@ function renderStatus(){
   const nw=WMAP[nextWorkoutId()];
   const liftedToday=sessions().find(x=>x.date===today());
   const st=(v,lim)=>v>lim?"bad":v>lim*.8?"warn":"good";
-  el.innerHTML=`${bodyMini()}
-  <div class="hud">
-    <div class="spread"><div><div class="eyebrow">Today · ${fmtDate(today())}</div><h2>Daily readout</h2></div><span class="tag ${tr.t.c>s.carbs?"bad":"good"}"><i></i>${tr.t.c>s.carbs?"Over carb limit":"Keto range"}</span></div>
-    <div class="readouts">
-      <div class="ro"><div class="k">Eaten</div><div class="v num">${fmtK(tr.t.kcal)}</div><div class="u">kcal</div></div>
-      <div class="ro"><div class="k">Burn est.</div><div class="v num">${fmtK(tr.burn)}</div><div class="u">kcal by tonight</div></div>
-      <div class="ro"><div class="k">Balance</div>${tr.t.kcal>0?`<div class="v num ${tr.t.kcal-tr.burn<=0?"good":"bad"}">${tr.t.kcal-tr.burn<=0?"−":"+"}${fmtK(Math.abs(tr.t.kcal-tr.burn))}</div><div class="u">kcal if you stop here</div>`:`<div class="v muted">—</div><div class="u">log food to see</div>`}</div>
-      <div class="ro"><div class="k">Protein</div><div class="v num" style="color:var(--protein)">${Math.round(tr.t.p)}</div><div class="u">of ${s.proteinMin}-${s.protein} g</div></div>
-      <div class="ro"><div class="k">Net carbs</div><div class="v num ${st(tr.t.c,s.carbs)}">${r1(tr.t.c)}</div><div class="u">of ${s.carbs} g max</div></div>
-      <div class="ro"><div class="k">Fat</div><div class="v num" style="color:var(--fat)">${Math.round(tr.t.f)}</div><div class="u">of ${s.fat} g</div></div>
-      <div class="ro"><div class="k">Steps</div><div class="v num ${tr.steps>=8000?"good":""}">${tr.steps?fmtK(tr.steps):"—"}</div><div class="u">${tr.steps?"≈ "+fmtK(stepKcal(tr.steps,m.cur))+" kcal walking":"not entered yet"}</div></div>
-      <div class="ro"><div class="k">Water</div><div class="v num" style="color:var(--water)">${day(today()).water||0}</div><div class="u">of ${s.water} oz</div></div>
-      <div class="ro"><div class="k">Ketones</div><div class="v ${tk?"ket":"muted"}">${tk?esc(KLEVELS[KIDX[tk.level]].l):"—"}</div><div class="u">${tk?KLEVELS[KIDX[tk.level]].mmol+" mmol/L":"no strip yet"}</div></div>
+  const water=+day(today()).water||0;
+  const rh=rhythms(tr,s,m,water);
+  const ss=seasonNow(m,s); const vs=verseOfDay();
+  const bal=tr.t.kcal-tr.burn;
+  el.innerHTML=`
+  <div class="hero">
+    <div class="hero-txt">
+      <div class="eyebrow">${esc(greeting())} · ${fmtDate(today())}</div>
+      <h2 class="hero-h">${ss.h1}<br><em>${ss.h2}</em></h2>
+      <div class="hero-sub">${esc(ss.sub)}</div>
+      <span class="season"><i></i>${esc(ss.season)} · ${esc(ss.name)} · week ${weekNo(today())}</span>
     </div>
-    <div class="small muted">${liftedToday?`Trained today: ${esc(WMAP[liftedToday.workout]?.name||"Lift")}${tr.ex.items.length?" · "+esc(tr.ex.items.join(", ")):""}.`:`No workout logged today. Next up: ${esc(nw.name)} (${esc(nw.focus)}).`} Burn uses your weight, ${b.guess?"an assumed height of 5'10\" and age 40 (set yours in Setup)":"height and age"}, ${tr.steps?"your watch steps":"light daily activity (enter steps for a better number)"} and logged workouts.</div>
-    ${stepsEntry(today())}
+    ${OLIVE_ART}
+  </div>
+
+  <div class="card rhythms">
+    <div class="spread"><h3>Today's rhythms</h3><span class="muted small">${rh.filter(r=>r.st==="done").length} of ${rh.length}</span></div>
+    <ul class="rlist">${rh.map(r=>`<li><button class="rrow" data-go="${r.go}"><span class="ric">${r.icon}</span><span class="rtx"><span>${r.label}</span><small>${esc(r.sub)}</small></span><span class="rck ${r.st}" aria-label="${r.st==="done"?"Done":r.st==="part"?"Started":"Not yet"}">${r.st==="done"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12.5l3.2 3.2L17 9"/></svg>':""}</span></button></li>`).join("")}</ul>
+  </div>
+
+  <figure class="scripture">
+    <div class="eyebrow">Daily scripture · ${esc(vs.r)}</div>
+    <blockquote>${esc(vs.t)}</blockquote>
+  </figure>
+
+  ${bodyMini()}
+
+  <div class="hud">
+    <div class="spread"><div><div class="eyebrow">Nourish · today</div><h2>Food and burn</h2></div><span class="tag ${tr.t.c>s.carbs?"bad":"good"}"><i></i>${tr.t.c>s.carbs?"Over carb limit":"Keto range"}</span></div>
+    <div class="trio">
+      <div><div class="k">Eaten</div><div class="v num">${fmtK(tr.t.kcal)}</div><div class="u">kcal</div></div>
+      <div><div class="k">Burn</div><div class="v num">${fmtK(tr.burn)}</div><div class="u">kcal est.</div></div>
+      <div><div class="k">Balance</div>${tr.t.kcal>0?`<div class="v num ${bal<=0?"good":"bad"}">${bal<=0?"−":"+"}${fmtK(Math.abs(bal))}</div><div class="u">${bal<=0?"deficit":"surplus"} so far</div>`:`<div class="v muted">—</div><div class="u">log food to see</div>`}</div>
+    </div>
+    <div class="bars">
+      ${bar("Protein",tr.t.p,s.protein,"var(--protein)",tr.t.p>=s.proteinMin?"Minimum reached":`${Math.round(s.proteinMin-tr.t.p)} g to your ${s.proteinMin} g minimum`,false,s.proteinMin)}
+      ${bar("Net carbs",tr.t.c,s.carbs,"var(--carb)",tr.t.c>s.carbs?"Over your limit today":`${r1(s.carbs-tr.t.c)} g left`,true)}
+      ${bar("Fat",tr.t.f,s.fat,"var(--fat)","The flexible dial",false)}
+    </div>
+    <div class="minis">
+      <div><span class="k">Steps</span><b class="num ${tr.steps>=8000?"good":""}">${tr.steps?fmtK(tr.steps):"—"}</b></div>
+      <div><span class="k">Water</span><b class="num" style="color:var(--water)">${water}<small> / ${s.water} oz</small></b></div>
+      <div><span class="k">Ketones</span><b class="${tk?"ket":"muted"}">${tk?esc(KLEVELS[KIDX[tk.level]].l):"—"}</b></div>
+    </div>
+    <details class="why"><summary>How this is worked out</summary>
+      <div class="small muted">${liftedToday?`Trained today: ${esc(WMAP[liftedToday.workout]?.name||"Lift")}${tr.ex.items.length?" · "+esc(tr.ex.items.join(", ")):""}.`:`No workout logged today. Next up: ${esc(nw.name)} (${esc(nw.focus)}).`} Burn uses your weight, ${b.guess?"an assumed height of 5'10\" and age 40 (set yours in Settings)":"height and age"}, ${tr.steps?"your watch steps":"light daily activity (enter steps for a better number)"} and logged workouts.${tr.steps?` Your steps add about ${fmtK(stepKcal(tr.steps,m.cur))} kcal of walking.`:""}</div>
+      ${stepsEntry(today())}
+    </details>
   </div>
 
   <div class="hud">
-    <div class="spread"><div><div class="eyebrow">This week · from ${fmtShort(w.mon)}</div><h2>Food vs training</h2></div></div>
+    <div class="spread"><div><div class="eyebrow">This week · from ${fmtShort(w.mon)}</div><h2>Food and training</h2></div></div>
     <div class="stats">
       <div class="stat"><div class="v num ${w.lifts>=4?"good":""}">${w.lifts}<span class="small muted">/4</span></div><div class="k">Lifts</div></div>
       <div class="stat"><div class="v num ${w.cardio>=2?"good":""}">${w.cardio}<span class="small muted">/2-3</span></div><div class="k">Cardio</div></div>
       <div class="stat"><div class="v num">${w.logged.length?w.under+"/"+w.logged.length:"—"}</div><div class="k">Days ≤${s.carbs} g carbs</div></div>
     </div>
-    ${w.stepDays?`<div class="small muted">Steps: <b class="num" style="color:var(--ink)">${fmtK(w.stepAvg)}</b> a day on average (${w.stepDays} day${w.stepDays>1?"s":""} entered).</div>`:""}
     ${weekBars(w)}
-    <div class="legend"><span><i class="sw def"></i>Deficit (kcal)</span><span><i class="sw sur"></i>Surplus</span><span class="muted">LIFT / CARDIO = trained that day</span></div>
-    <div class="small muted">${w.logged.filter(r=>r.date<today()).length?`Net so far this week: ${w.balSum<=0?"deficit":"surplus"} of ${fmtK(Math.abs(w.balSum))} kcal, roughly ${r1(Math.abs(w.balSum)/3500)} lb of fat.`:"Finish a full day of logging to see your first deficit bar."}${w.pAvg!=null?` Protein average ${Math.round(w.pAvg)} g.`:""}</div>
+    <div class="legend"><span><i class="sw def"></i>Deficit</span><span><i class="sw sur"></i>Surplus</span><span class="muted">LIFT / CARDIO = trained</span></div>
+    <div class="small muted">${w.logged.filter(r=>r.date<today()).length?`Net so far: ${w.balSum<=0?"deficit":"surplus"} of ${fmtK(Math.abs(w.balSum))} kcal, about ${r1(Math.abs(w.balSum)/3500)} lb.`:"Finish a full day of logging to see your first deficit bar."}${w.pAvg!=null?` Protein average ${Math.round(w.pAvg)} g.`:""}${w.stepDays?` Steps average ${fmtK(w.stepAvg)} a day.`:""}</div>
   </div>
 
   <div class="hud">
-    <div class="spread"><div><div class="eyebrow">Projection</div><h2>Weight to ${s.goalWeight}</h2></div><span class="tag ${hasWeigh?"good":"warn"}"><i></i>${hasWeigh?"Using weigh-ins":"Estimated"}</span></div>
+    <div class="spread"><div><div class="eyebrow">Flourish · projection</div><h2>Weight to ${s.goalWeight}</h2></div><span class="tag ${hasWeigh?"good":"warn"}"><i></i>${hasWeigh?"Using weigh-ins":"Estimated"}</span></div>
     <div class="stats">
       <div class="stat"><div class="v num">${r1(m.cur)}</div><div class="k">${hasWeigh?"Now, lb":"Est. now, lb"}</div></div>
-      <div class="stat"><div class="v num">${m.lbWk!=null?r1(m.lbWk):"—"}</div><div class="k">Lb / week pace</div></div>
+      <div class="stat"><div class="v num">${m.lbWk!=null?r1(m.lbWk):"—"}</div><div class="k">Lb / week</div></div>
       <div class="stat"><div class="v num">${goalDate?fmtShort(goalDate):"—"}</div><div class="k">Goal date</div></div>
     </div>
     ${weightChart(m)}
     <div class="legend"><span><i class="sw ln"></i>${hasWeigh?"Trend":"Estimated weight"}</span><span><i class="sw lnp"></i>Projected</span>${hasWeigh?`<span><i class="sw wd"></i>Weigh-in</span>`:""}</div>
-    <div class="small muted">${hasWeigh?"":`No weigh-ins yet, so this starts at ${s.startWeight} lb on ${fmtShort(s.startDate)} and subtracts logged calorie deficits (3,500 kcal ≈ 1 lb). `}${esc(bodyTrendText())}Pace is your average daily deficit over the last 7 logged days. ${lost>0?`Down about ${r1(lost)} lb since you started. `:""}Early keto weeks also drop water, so the scale often moves faster than this at first. Add a morning weight on the Food tab to sharpen it.</div>
+    ${lost>0?`<div class="small"><b>Down about ${r1(lost)} lb</b> since you started. Your faithful efforts are beginning to flourish.</div>`:""}
+    <details class="why"><summary>How this is worked out</summary><div class="small muted">${hasWeigh?"":`No weigh-ins yet, so this starts at ${s.startWeight} lb on ${fmtShort(s.startDate)} and subtracts logged calorie deficits (3,500 kcal ≈ 1 lb). `}${esc(bodyTrendText())}Pace is your average daily deficit over the last 7 logged days. Early keto weeks also drop water, so the scale often moves faster than this at first. Add a morning weight on the Nourish tab to sharpen it.</div></details>
   </div>
 
   <div class="hud">
-    <div class="spread"><div><div class="eyebrow">Ketosis</div><h2>Urine strip readings</h2></div>
+    <div class="spread"><div><div class="eyebrow">Ketosis</div><h2>Strip readings</h2></div>
       <div class="toggle" role="group" aria-label="Chart range"><button data-kv="day" class="${dash.kView==="day"?"sel":""}" aria-pressed="${dash.kView==="day"}">14 days</button><button data-kv="week" class="${dash.kView==="week"?"sel":""}" aria-pressed="${dash.kView==="week"}">8 weeks</button></div></div>
     ${ketoneChart(m)}
-    <button class="primary" id="kPhoto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo of ketone strip</button><button id="kPick"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>Upload a photo</button>
+    <div class="grid2"><button class="primary" id="kPhoto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo of strip</button><button id="kPick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>Upload</button></div>
     <div><div class="small muted" style="margin-bottom:6px">Or tap the color it matched</div><div class="chips">${KLEVELS.map(x=>`<button class="cat kq" data-klev="${x.k}"><i class="sw k${KIDX[x.k]}"></i>${x.l}</button>`).join("")}</div></div>
     ${ketones().filter(k=>k.date===today()).length?`<div class="small muted">Today: ${ketones().filter(k=>k.date===today()).map(k=>`${KLEVELS[KIDX[k.level]].l} <button class="xbtn" data-kdel="${esc(k.id)}" aria-label="Delete reading">×</button>`).join(" · ")}</div>`:""}
   </div>
 
   <div class="hud">
-    <div class="eyebrow">Rest of the week</div><h2>Suggestions</h2>
+    <div class="eyebrow">The Guide · rest of the week</div><h2>Suggestions</h2>
     <ul class="tips">${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
     ${planSetupHtml()}
     ${planLive(curPlan())?planHtml(dash.plan):""}
@@ -3786,6 +3990,7 @@ function renderStatus(){
   el.querySelectorAll("[data-kdel]").forEach(b=>b.onclick=()=>{put(b.dataset.kdel,null);toast("Reading deleted")});
   $("#planBtn",el).onclick=()=>buildPlan(m,w);
   const tb=$("#toBody",el); if(tb) tb.onclick=()=>setTab("body");
+  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setTab(b.dataset.go));
   bindPlanSetup(el);
 }
 function planSetupHtml(){
@@ -3800,7 +4005,7 @@ function planSetupHtml(){
     <div class="small muted">A hotel stay carries over to the next days until you change it. Everything here starts fresh each Sunday.</div>
     ${anyHome?`<div class="eyebrow">Home days: meals to plan</div>
     <div class="checks">${MEALS.map(([k,l])=>`<label><input type="checkbox" data-phome="${k}" ${c.homeMeals.includes(k)?"checked":""}>${l}</label>`).join("")}</div>
-    <div class="small muted">${t.home?`Home: ${esc(t.home)}`:"Add your home address in Setup so Claude knows where you are on home days."}</div>`:""}
+    <div class="small muted">${t.home?`Home: ${esc(t.home)}`:"Add your home address in Settings so Claude knows where you are on home days."}</div>`:""}
     ${away?`<div class="eyebrow">Hotel days</div>
     ${TRIPTEXT.map(text).join("")}
     ${fly?FLYTEXT.map(text).join(""):""}
@@ -3809,7 +4014,7 @@ function planSetupHtml(){
     <div class="checks">${ROOM.map(([k,l])=>`<label><input type="checkbox" data-proom="${k}" ${c.room.includes(k)?"checked":""}>${l}</label>`).join("")}</div>
     <div class="eyebrow">Meals to eat on the road</div>
     <div class="checks">${MEALS.map(([k,l])=>`<label><input type="checkbox" data-peat="${k}" ${c.eatOut.includes(k)?"checked":""}>${l}</label>`).join("")}</div>
-    <div class="small muted">${t.perDiem!=null?`Per diem from Setup: $${t.perDiem} a day${t.travelPct<100?` (${t.travelPct}% on travel days)`:""}. Claude keeps road meals inside it.`:"Set your per diem and company rules in Setup and Claude keeps road meals inside them."} With a hotel or job address filled in, Claude looks up real restaurants near them and picks what to order.</div>`:""}
+    <div class="small muted">${t.perDiem!=null?`Per diem from Settings: $${t.perDiem} a day${t.travelPct<100?` (${t.travelPct}% on travel days)`:""}. Claude keeps road meals inside it.`:"Set your per diem and company rules in Settings and Claude keeps road meals inside them."} With a hotel or job address filled in, Claude looks up real restaurants near them and picks what to order.</div>`:""}
     ${text(PTEXT[PTEXT.length-1])}
     <label class="f">Anything else? (stores nearby, long site days, meals provided)<textarea id="pnotes" rows="2" placeholder="e.g. Walmart 5 min away. On site 6 am to 6 pm, lunch on the go.">${esc(dash.planNotes??c.notes)}</textarea></label>
     <button id="psToggle">Done</button>
