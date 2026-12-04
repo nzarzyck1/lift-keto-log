@@ -1,4 +1,4 @@
-// Native layer for Nathan's Lift & Keto Log (Android).
+// Native layer for Wild Olive (formerly Nathan's Lift & Keto Log) (Android).
 // 1. Stands in for the claude.ai runtime (window.claude.use) so app.html runs unchanged:
 //    db -> saved on the phone, sample -> Anthropic API with the user's own key,
 //    downloads -> Android share sheet, user -> fixed local id.
@@ -97,7 +97,7 @@ async function checkUpdate(manual) {
         staged = +j.version;
         showBanner("An update is ready.", "Restart now", () => WebView.setServerBasePath({ path }));
       }
-    } else if (manual) APP.toast(latestShell > SHELL_VERSION ? "There's a new app install, see Setup" : "You have the newest version");
+    } else if (manual) APP.toast(latestShell > SHELL_VERSION ? "There's a new app install, see Settings" : "You have the newest version");
     if (manual && document.getElementById("v-more") && !document.getElementById("v-more").hidden) APP.render();
   } catch (e) { if (manual) APP.toast("Couldn't check for updates. Are you online?"); }
 }

@@ -1,6 +1,6 @@
-# Lift + Keto (Android)
+# Wild Olive (Android + web)
 
-Nathan's Lift & Keto Log as an installable Android app. It reads daily steps from
+Wild Olive (formerly Nathan's Lift & Keto Log) as an installable Android app. It reads daily steps from
 Health Connect (Samsung Health and the Galaxy Watch sync there) and uses Claude
 through the owner's own Anthropic API key for food photos, labels, ketone strips
 and the daily plan. All log data stays on the phone.

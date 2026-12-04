@@ -1,4 +1,4 @@
-// Web portal layer for Nathan's Lift & Keto Log (desktop browser).
+// Web portal layer for Wild Olive (formerly Nathan's Lift & Keto Log) (desktop browser).
 // Stands in for the claude.ai runtime the same way native.js does on Android:
 // db -> this browser, sample -> Anthropic API with the user's own key,
 // downloads -> a normal file download. The app's own cloud sign-in (Supabase)
