@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="36">
+<meta name="app-version" content="37">
 <title>Wild Olive</title>
 <meta name="description" content="Rooted in grace. Growing with purpose.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -431,6 +431,15 @@ ul.tips li::before{content:"";width:6px;height:10px;border-radius:50%;background
 .minis b{font-size:17px;font-weight:600;white-space:nowrap}
 .minis b small{font-size:12px;color:var(--muted);font-weight:500}
 .minis .ket{color:var(--ketone)}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 12px;min-height:56px;font-weight:600;border-radius:12px;background:var(--surface)}
+.opt small{font-weight:400;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.tgt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.tgt b{display:block;font-size:20px;font-family:var(--display);font-weight:700}
+.tgt span{font-size:11px;white-space:nowrap;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dper{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.dietpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
 details.why{border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:8px}
 details.why summary{cursor:pointer;list-style:none;font-size:13.5px;font-weight:600;color:var(--accent);min-height:34px;display:flex;align-items:center;gap:6px}
 details.why summary::-webkit-details-marker{display:none}
@@ -441,9 +450,9 @@ details.why[open] > :not(summary){margin-bottom:8px}
 /* Settings */
 .setintro{display:flex;flex-direction:column;gap:2px;padding:2px 2px 0}
 details.sgroup{border-radius:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
-details.sgroup summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr 16px;gap:12px;align-items:center;padding:14px 16px;min-height:64px}
+details.sgroup > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr 16px;gap:12px;align-items:center;padding:14px 16px;min-height:64px}
 details.sgroup summary::-webkit-details-marker{display:none}
-details.sgroup summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:20px}
+details.sgroup > summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:20px}
 .sic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
 .sic svg{width:21px;height:21px}
 .stx{display:flex;flex-direction:column;min-width:0}
@@ -451,7 +460,7 @@ details.sgroup summary:focus-visible{outline:3px solid var(--accent);outline-off
 .stx small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chev{width:9px;height:9px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(-45deg);justify-self:center}
 details.sgroup[open] .chev{transform:rotate(45deg)}
-details.sgroup[open] summary{border-bottom:1px solid var(--line)}
+details.sgroup[open] > summary{border-bottom:1px solid var(--line)}
 .sbody{padding:0 16px 4px}
 .sbody .panel{border:0;border-radius:0;box-shadow:none;background:transparent;padding:14px 0;border-top:1px solid var(--line)}
 .sbody .panel:first-child{border-top:0}
@@ -1637,7 +1646,7 @@ const HOME_WORKOUTS = [
 ];
 const WMAP = Object.fromEntries([...WORKOUTS,...HOME_WORKOUTS].map(w=>[w.id,w]));
 const slotOf = id => (WMAP[id]&&WMAP[id].slot)||id;                 // HL1 -> L1
-const isHome = () => settings().trainAt==="home";
+const isHome = () => rawSettings().trainAt==="home";
 const atWhere = slot => isHome()? "H"+slot : slot;                  // the version of a rotation day for where you train now
 // circuit label and rest text for one exercise of a home workout ("A1", "go straight to A2" / "rest 60-90 sec, then repeat")
 function circuitInfo(w,i){ const e=w.ex[i]; if(!e||!e.g) return null;
@@ -1646,7 +1655,65 @@ function circuitInfo(w,i){ const e=w.ex[i]; if(!e||!e.g) return null;
   const nlab=nx?(e.g==="F"?nx.n:e.g+(pos+2)):"";
   const rest=last?(e.g==="F"?(grp.length>1?"rest 30-60 sec, then repeat the finisher":"rest as long as the work, then go again"):"rest 60-90 sec, then repeat the circuit"):"go straight to "+nlab;
   return {lab,rest,first:pos===0,n:grp.length,g:e.g}; }
-const DEFAULTS = {startDate:"2026-11-06", startWeight:245, goalWeight:190, protein:180, proteinMin:170, carbs:25, fat:110, water:110, firstWorkout:"L1"};
+const DEFAULTS = {startDate:"2026-11-06", startWeight:245, goalWeight:190, protein:180, proteinMin:170, carbs:25, fat:110, water:110, firstWorkout:"L1", diet:"keto", goal:"lose", pace:"steady", activity:1.55, macroMode:"auto"};
+/* ---------- Diet styles, goals and evidence-based daily targets ----------
+   Calories: Mifflin-St Jeor resting burn x an activity factor (Mifflin 1990; Frankenfield 2005 review found it the most accurate of the common equations).
+   Fat loss pace: 0.5-1% of body weight a week keeps the most muscle (Helms 2014), capped at 2 lb a week.
+   Muscle gain: about a 10% surplus (Iraki 2019). Recomp: about 10% under maintenance with heavy lifting and high protein (Barakat 2020).
+   Protein: ISSN position stand 1.4-2.0 g/kg for people who train (Jager 2017); gains level off near 1.6 g/kg with an upper bound of 2.2 (Morton 2018);
+   higher in a deficit to keep muscle (Helms 2014). Worked from goal weight when that is lower, the usual practice for people carrying extra fat.
+   Fat and carbs: keto under 25 g net carbs; low carb about 100 g (under 130 g, Feinman 2015); balanced inside the US Dietary Reference Intakes
+   ranges (fat 20-35%, carbs 45-65%); Mediterranean a little more fat from olive oil (PREDIMED, Estruch 2018). */
+const DIETS={
+  keto:{name:"Keto",carbG:25,cap:true,blurb:"Under 25 g net carbs so your body runs on fat and ketones. Protein first, fat fills the rest of your calories.",eat:"strict keto"},
+  lowcarb:{name:"Low carb",carbG:100,cap:true,blurb:"About 100 g net carbs: berries, beans, Greek yogurt and some whole grains fit; sugar, bread and white starch stay small.",eat:"low carb (about 100 g net carbs a day)"},
+  balanced:{name:"Regular",fatPct:0.30,blurb:"Normal, balanced eating inside the national guidelines: protein first, about 30% of calories from fat and carbs for the rest.",eat:"a regular balanced diet (no carb restriction, protein first, whole foods)"},
+  mediterranean:{name:"Mediterranean",fatPct:0.35,blurb:"Fish, chicken, olive oil, vegetables, beans, nuts and whole grains. A bit more fat (about 35%), mostly from olive oil and fish.",eat:"a Mediterranean diet (fish, olive oil, vegetables, beans, whole grains)"},
+  highprotein:{name:"High protein",fatPct:0.25,boost:0.3,blurb:"Protein at the top of the research range to protect muscle, about 25% fat, carbs for the rest. Good when appetite is low.",eat:"a high-protein diet (no strict carb limit)"},
+};
+const GOALS={
+  lose:{name:"Lose fat",g:[1.8,2.2],blurb:"A steady deficit sized to your weight, with protein high so the weight lost is fat, not muscle."},
+  recomp:{name:"Recomp",g:[2.0,2.4],blurb:"Lose fat and build muscle at the same time: a small deficit (about 10%), heavy lifting and very high protein."},
+  maintain:{name:"Maintain",g:[1.4,1.8],blurb:"Eat what you burn to hold your weight."},
+  gain:{name:"Build muscle",g:[1.6,2.2],blurb:"A small surplus (about 10%) for lean gains while you lift. Expect about 0.25-0.5% body weight a week."},
+};
+const PACES={gentle:{name:"Gentle",pct:0.5},steady:{name:"Steady",pct:0.75},fast:{name:"Faster",pct:1}};
+const ACTIVITY=[[1.2,"Mostly sitting"],[1.375,"Light (1-3 days)"],[1.55,"Moderate (3-5 days)"],[1.725,"Very active (6-7 days)"]];
+const AWAY_WHERE=["hotel","fly-out","fly-home","drive"];
+const dietName=k=>(DIETS[k]||DIETS.keto).name, goalName=k=>(GOALS[k]||GOALS.lose).name;
+// Which diet and goal apply on a date: a dated period wins, then the "on work trips" rule, then your everyday choice.
+function dietFor(date){
+  const s=rawSettings(); date=date||today();
+  const base={diet:DIETS[s.diet]?s.diet:"keto", goal:GOALS[s.goal]?s.goal:"lose", src:"base"};
+  const per=(s.dietPeriods||[]).filter(p=>p&&p.from&&p.from<=date&&(!p.to||p.to>=date)).sort((a,b)=>String(b.from).localeCompare(String(a.from)))[0];
+  if(per) return {diet:DIETS[per.diet]?per.diet:base.diet, goal:GOALS[per.goal]?per.goal:base.goal, src:"period", period:per};
+  if(s.awayDiet&&DIETS[s.awayDiet]){
+    const wh=date>=today()?whereOn(date):(s.awayDays||{})[date];
+    if(wh&&AWAY_WHERE.includes(wh)) return {...base, diet:s.awayDiet, src:"away", where:wh};
+  }
+  return base;
+}
+function weightOn(date){ for(const d of allDays()) if(d.date<=date&&d.weight) return +d.weight; return +rawSettings().startWeight||245; }
+const r5=n=>Math.round(n/5)*5;
+function targetsFor(date){
+  const s=rawSettings(); date=date||today(); const df=dietFor(date); const D=DIETS[df.diet], G=GOALS[df.goal];
+  const lb=weightOn(date), kg=lb/2.2046, b=bodyInfo();
+  const rest=10*kg+6.25*b.h*2.54-5*b.age+(b.sex==="f"?-161:5);
+  const act=+s.activity||1.55, tdee=rest*act;
+  let kcal=tdee, pace=null;
+  if(df.goal==="lose"){ const P=PACES[s.pace]||PACES.steady; const lbWk=Math.min(2,lb*P.pct/100); pace=lbWk; kcal=tdee-lbWk*500; }
+  else if(df.goal==="recomp") kcal=tdee*0.9;
+  else if(df.goal==="gain") kcal=tdee*1.1;
+  const floor=Math.max(rest,b.sex==="f"?1200:1500), floored=kcal<floor; kcal=Math.max(kcal,floor);
+  const goalLb=+s.goalWeight||lb, refKg=Math.min(lb,goalLb)/2.2046;
+  const boost=D.boost||0;
+  const protein=r5((G.g[1]+boost)*refKg), proteinMin=r5((G.g[0]+boost)*refKg);
+  let carbs, fat;
+  if(D.carbG){ carbs=Math.min(D.carbG,Math.max(20,(kcal-protein*4-0.6*refKg*9)/4)); fat=(kcal-protein*4-carbs*4)/9; }
+  else { fat=kcal*D.fatPct/9; carbs=(kcal-protein*4-fat*9)/4; if(carbs<50){ carbs=50; fat=Math.max(0.6*refKg,(kcal-protein*4-200)/9); } }
+  fat=Math.max(Math.round(0.6*refKg),fat);
+  return {...df, protein, proteinMin, carbs:D.carbG?Math.round(carbs):r5(carbs), fat:r5(fat), kcal:Math.round(kcal/10)*10, tdee:Math.round(tdee), rest:Math.round(rest), act, lb, refLb:Math.round(refKg*2.2046), pace, floored, cap:!!D.cap};
+}
 /* ---------- How-to cues (written for Nathan: returning intermediate, 245 lb, knees and back first) ---------- */
 const HOWTO = {
  "Back squat or hack squat":{c:["Bar on your upper traps, hands just outside shoulders, squeeze the bar to lock your upper back.","Big breath into your belly, brace, then sit down between your heels with knees tracking over your toes.","Go as deep as you can keep a neutral back, usually thighs at or just below parallel.","Drive up through your whole foot, chest and hips rising together."],w:"Heels lifting or lower back rounding at the bottom. Stop the set a rep early rather than grind on week 1. On the hack squat, keep your back flat on the pad.",q:"back squat form"},
@@ -1901,7 +1968,11 @@ let docs = lsGet(CACHE,{});          // id -> data
 let pending = lsGet(PENDING,{});     // id -> data | null (delete), not yet synced
 let col = null, mode = "connecting";
 function view(){ const all={...docs}; for(const [k,v] of Object.entries(pending)){ if(v===null) delete all[k]; else all[k]=v; } return all; }
-function settings(){ return {...DEFAULTS, ...(view().settings||{})}; }
+function rawSettings(){ return {...DEFAULTS, ...(view().settings||{})}; }
+// settings(date): your saved settings plus that day's targets (worked out from the diet and goal, unless you chose your own numbers)
+function settings(date){ const s=rawSettings(); const tg=targetsFor(date);
+  if(s.macroMode==="custom") return {...s, diet:tg.diet, goal:tg.goal, dietSrc:tg.src, cap:tg.cap, kcal:Math.round(s.protein*4+s.carbs*4+s.fat*9), tg};
+  return {...s, protein:tg.protein, proteinMin:tg.proteinMin, carbs:tg.carbs, fat:tg.fat, kcal:tg.kcal, diet:tg.diet, goal:tg.goal, dietSrc:tg.src, cap:tg.cap, tg}; }
 function sessions(){ return Object.entries(view()).filter(([k,v])=>v&&v.kind==="session").map(([k,v])=>({...v,id:k})).sort((a,b)=>(b.date+b.ts).localeCompare(a.date+a.ts)); }
 function day(date){ return view()["d-"+date] || {kind:"day",date,foods:[],water:0,weight:null}; }
 function allDays(){ return Object.values(view()).filter(v=>v&&v.kind==="day").sort((a,b)=>b.date.localeCompare(a.date)); }
@@ -2460,7 +2531,7 @@ async function runCoach(){
   bodyUi.coachBusy=true; bodyUi.coachErr=""; render();
   try{
     const data=coachData();
-    const prompt=`You are a straight-talking weight-loss coach for Nathan. He is on tirzepatide (a GLP-1 medicine, which cuts appetite), eating keto, lifting 4 days a week, and wears a Samsung Galaxy Watch. He wants to lose fat (not muscle) as fast as is healthy. Lives in Coralville, Iowa.
+    const prompt=`You are a straight-talking weight-loss coach for Nathan. He is on tirzepatide (a GLP-1 medicine, which cuts appetite), eating ${dietText()}, lifting 4 days a week, and wears a Samsung Galaxy Watch. ${settings().goal==="gain"?"He wants to build muscle with as little fat gain as possible.":settings().goal==="maintain"?"He wants to hold his weight and keep building strength.":"He wants to lose fat (not muscle) as fast as is healthy."} Lives in Coralville, Iowa.
 
 Here is the last 14 days from his app as JSON. "watch" is from the Galaxy Watch: recovery 0-100 (from HRV, resting heart rate and sleep vs his own baseline), strain 0-20 (heart-rate load), sleep details. "balance" is the app's calories eaten minus estimated burn (negative = deficit). Days marked "not logged" have no food logged, which is itself worth calling out if common.
 ${JSON.stringify(data)}
@@ -2767,7 +2838,7 @@ if(cloudReady()){
 }
 
 /* ---------- Program logic ---------- */
-function weekNo(date){ const s=settings(); const d=(parseYmd(date)-parseYmd(s.startDate))/864e5; return Math.max(1,Math.floor(d/7)+1); }
+function weekNo(date){ const s=rawSettings(); const d=(parseYmd(date)-parseYmd(s.startDate))/864e5; return Math.max(1,Math.floor(d/7)+1); }
 function phase(week){
   if(week<=2) return {name:"On-ramp",note:"2 sets per exercise, leave 3-4 reps in the tank",sets:()=>2};
   if(week<=8) return {name:"Build 1",note:"Full sets, leave 1-3 reps in the tank",sets:s=>s};
@@ -2777,7 +2848,7 @@ function phase(week){
   return {name:"Build 2",note:"Full sets. Swap 1-2 lifts for a close variant if you like",sets:s=>s};
 }
 function nextWorkoutId(){
-  const ss=sessions(); if(!ss.length) return atWhere(settings().firstWorkout||"L1");
+  const ss=sessions(); if(!ss.length) return atWhere(rawSettings().firstWorkout||"L1");
   const i=WORKOUTS.findIndex(w=>w.id===slotOf(ss[0].workout)); return atWhere(WORKOUTS[(i+1)%4].id);
 }
 function ch(x){ return x.alt!==undefined? x.alt : (x.hotel?"h":null); }
@@ -2790,7 +2861,7 @@ function exVariant0(w,i,c){ const e=WMAP[w].ex[i]; const base={...e}; delete bas
 // home dumbbells top out at HOME_MAX_DB: past that, progress with reps, tempo and pauses instead of load
 function capHome(v,h){ if(!WMAP[v.w]||!WMAP[v.w].home||v.bw||v.sec||!h||h.w==null||h.w<=HOME_MAX_DB) return h;
   return {t:`You're at your heaviest dumbbells (${HOME_MAX_DB} lb). Keep ${HOME_MAX_DB} and make it harder: take 3-4 seconds on the way down, add a 2 second pause at the bottom, or do 2-3 more reps.`,up:true,w:HOME_MAX_DB}; }
-function savedSwap(w,i){ const v=(settings().swaps||{})[w+"-"+i]; return typeof v==="string"&&v.startsWith("x:")&&LIB[v.slice(2)]?v:null; }
+function savedSwap(w,i){ const v=(rawSettings().swaps||{})[w+"-"+i]; return typeof v==="string"&&v.startsWith("x:")&&LIB[v.slice(2)]?v:null; }
 function targetReps(v){ const rg=range(v.r); return rg?String(rg.hi):""; }
 function lastFor(key,beforeId){
   for(const s of sessions()){ if(s.id===beforeId) continue; const e=(s.exercises||[]).find(x=>x.key===key); if(e&&e.sets&&e.sets.length) return {date:s.date,sets:e.sets,note:e.note||""}; }
@@ -3007,24 +3078,26 @@ const fx = { panel:null, desc:"", pastDate:null, pastSel:new Set() };
 function addFoods(date,foods){ const dd=day(date); const now=Date.now(); put("d-"+date,{...dd,kind:"day",date,foods:[...(dd.foods||[]),...foods.map((f,i)=>({...f,ts:now+i}))]}); }
 function plainFood(f){ const o={n:f.n||"Food",p:r1(+f.p||0),c:r1(+f.c||0),f:r1(+f.f||0)}; if(f.kcal!=null&&f.kcal!=="") o.kcal=Math.round(+f.kcal||0); if(f.portion) o.portion=String(f.portion); if(f.src) o.src=f.src; if(f.place) o.place=f.place; return o; }
 function renderFood(){
-  const el=$("#v-food"); const s=settings(); const d=day(foodDate); const t=totals(d);
+  const el=$("#v-food"); const s=settings(foodDate); const d=day(foodDate); const t=totals(d);
   const pLeft=s.protein-t.p, cLeft=s.carbs-t.c;
   const pNote = t.p>=s.proteinMin ? (t.p>=s.protein?"Protein goal hit.":"In range. "+r1(pLeft)+" g to the top.") : r1(s.proteinMin-t.p)+" g to the minimum of "+s.proteinMin+" g. Eat protein first.";
-  const cNote = cLeft>=0 ? r1(cLeft)+" g net carbs left to stay in ketosis." : "Over by "+r1(-cLeft)+" g. Tomorrow's a new day.";
-  const fNote = t.f>s.fat ? "Past your fat target. Fine on a hungry day, but it's where the calories add up." : r1(s.fat-t.f)+" g left. Fat is the dial: eat to fullness, not to the number.";
+  const cNote = s.diet==="keto" ? (cLeft>=0 ? r1(cLeft)+" g net carbs left to stay in ketosis." : "Over by "+r1(-cLeft)+" g. Tomorrow's a new day.")
+    : s.cap ? (cLeft>=0 ? r1(cLeft)+" g net carbs left today. Spend them on fruit, beans or whole grains." : "Over by "+r1(-cLeft)+" g. Tomorrow's a new day.")
+    : (cLeft>=0 ? r1(cLeft)+" g left. Whole-food carbs (fruit, potatoes, rice, oats, beans) around your workouts work best." : r1(-cLeft)+" g past the target. Fine if calories are on track.");
+  const fNote = t.f>s.fat ? "Past your fat target. Fine on a hungry day, but it's where the calories add up." : r1(s.fat-t.f)+" g left."+(s.diet==="keto"?" Fat is the dial: eat to fullness, not to the number.":"");
   const recent=recentFoods(); const isToday=foodDate===today(); const dayWord=isToday?"today":fmtShort(foodDate);
   // past days that have food, before the day being viewed
   const pastDays=allDays().filter(x=>x.date<foodDate&&(x.foods||[]).length).map(x=>x.date).slice(0,30);
   if(!pastDays.includes(fx.pastDate)){ fx.pastDate=pastDays[0]||null; fx.pastSel=new Set(); }
   const pastFoods=fx.pastDate?(day(fx.pastDate).foods||[]):[];
   el.innerHTML=`
-  <div class="daynav"><button id="dPrev" aria-label="Previous day">‹</button><div style="text-align:center"><div class="eyebrow">${isToday?"Today":"Logging for"}</div><h2>${fmtDate(foodDate)}</h2></div><button id="dNext" aria-label="Next day" ${isToday?"disabled":""}>›</button></div>
+  <div class="daynav"><button id="dPrev" aria-label="Previous day">‹</button><div style="text-align:center"><div class="eyebrow">${isToday?"Today":"Logging for"}</div><h2>${fmtDate(foodDate)}</h2><span class="dietpill">${esc(dietName(s.diet))} · ${esc(goalName(s.goal))}</span></div><button id="dNext" aria-label="Next day" ${isToday?"disabled":""}>›</button></div>
   <div class="bars">
     ${bar("Protein",t.p,s.protein,"var(--protein)",pNote,false,s.proteinMin)}
-    ${bar("Net carbs",t.c,s.carbs,"var(--carb)",cNote,true)}
+    ${bar("Net carbs",t.c,s.carbs,"var(--carb)",cNote,s.cap)}
     ${bar("Fat",t.f,s.fat,"var(--fat)",fNote,false)}
   </div>
-  <div class="kcal"><span><b class="num">${Math.round(t.kcal)}</b> kcal</span><span>Target about <b class="num">${s.protein*4+s.carbs*4+s.fat*9}</b></span></div>
+  <div class="kcal"><span><b class="num">${Math.round(t.kcal)}</b> kcal</span><span>Target about <b class="num">${s.kcal.toLocaleString()}</b></span></div>
 
   <div class="acts">
     <button class="primary act" data-fa="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo of label or food</button>
@@ -3060,7 +3133,7 @@ function renderFood(){
     </div>
     <button class="primary" id="fadd">Add to ${dayWord}</button>
     ${recent.length?`<div><div class="small muted" style="margin-bottom:6px">Recent, tap to add</div><div class="chips">${recent.map((f,i)=>`<button class="chip" data-rec="${i}">${esc(f.n)}<small>${r1(f.p)}P · ${r1(f.c)}C · ${r1(f.f)}F</small></button>`).join("")}</div></div>`:""}
-    <div><div class="small muted" style="margin-bottom:6px">Keto staples (approximate, check your labels)</div><div class="chips">${PRESETS.map((f,i)=>`<button class="chip" data-pre="${i}">${esc(f.n)}<small>${f.p}P · ${f.c}C · ${f.f}F</small></button>`).join("")}</div></div>
+    <div><div class="small muted" style="margin-bottom:6px">${s.diet==="keto"?"Keto staples":"Quick adds"} (approximate, check your labels)</div><div class="chips">${PRESETS.map((f,i)=>`<button class="chip" data-pre="${i}">${esc(f.n)}<small>${f.p}P · ${f.c}C · ${f.f}F</small></button>`).join("")}</div></div>
   </div>
 
   <div class="panel">
@@ -3101,9 +3174,11 @@ function lastWeight(){ for(const d of allDays()) if(d.weight) return d.weight; r
 /* ---------- Claude: photos, descriptions, finder ---------- */
 let sampleP=null;
 const getSample=()=>(sampleP||(sampleP=(window.claude&&claude.use?claude.use("sample"):Promise.resolve(null)).catch(()=>null)));
-function ctxText(){ const s=settings(); return `The user is a 245 lb man on strict keto (no more than ${s.carbs} g net carbs a day), lifting weights four days a week, and taking tirzepatide, so appetite is low and hitting protein (${s.proteinMin} to ${s.protein} g a day) matters most.`; }
+function dietText(s){ s=s||settings(); return `${DIETS[s.diet].eat}, goal: ${goalName(s.goal).toLowerCase()} (about ${s.kcal} kcal, ${s.proteinMin}-${s.protein} g protein, ${s.cap?"no more than ":"about "}${s.carbs} g net carbs, ${s.fat} g fat a day)`; }
+const DIETJUDGE=()=>{ const d=settings().diet; return d==="keto"?"strict keto":DIETS[d].eat.replace(/ \(.*\)$/,""); };
+function ctxText(){ const s=settings(); return `The user is a ${Math.round(weightOn(today()))} lb man eating ${dietText(s)}, lifting weights four days a week, and taking tirzepatide, so appetite is low and hitting protein matters most.`; }
 function remainingText(){ const s=settings(); const t=totals(day(today())); return `Eaten today so far: ${Math.round(t.p)} g protein, ${r1(t.c)} g net carbs, ${Math.round(t.f)} g fat, ${Math.round(t.kcal)} kcal. Left today: ${Math.max(0,Math.round(s.protein-t.p))} g protein, ${Math.max(0,r1(s.carbs-t.c))} g net carbs, ${Math.max(0,Math.round(s.fat-t.f))} g fat.`; }
-const ITEM_SHAPE=`{"name": string (short, include brand if packaged), "portion": string (e.g. "1 bar (40 g)" or "about 6 oz"), "cal": number, "protein": number, "fat": number, "carbs": number (total), "fiber": number, "net": number (net carbs = total carbs - fiber - sugar alcohols like erythritol or allulose; count maltitol as half), "verdict": "great" | "ok" | "avoid" (for strict keto), "note": string (one short sentence, plain words)}`;
+const ITEM_SHAPE=`{"name": string (short, include brand if packaged), "portion": string (e.g. "1 bar (40 g)" or "about 6 oz"), "cal": number, "protein": number, "fat": number, "carbs": number (total), "fiber": number, "net": number (net carbs = total carbs - fiber - sugar alcohols like erythritol or allulose; count maltitol as half), "verdict": "great" | "ok" | "avoid" (for the diet he is on today), "note": string (one short sentence, plain words)}`;
 async function askClaude(prompt,images){
   const sample=await getSample();
   if(!sample) throw {code:"not_granted"};
@@ -3163,7 +3238,7 @@ function drawSheet(){
     return;
   }
   const vcol=v=>v==="great"?"var(--good)":v==="avoid"?"var(--bad)":"var(--warn)";
-  const vtxt=v=>v==="great"?"Great for keto":v==="avoid"?"Not keto friendly":"OK in moderation";
+  const vtxt=v=>{ const n=dietName(settings().diet); return v==="great"?"Great for "+n.toLowerCase():v==="avoid"?"Doesn't fit "+n.toLowerCase():"OK in moderation"; };
   let body="";
   if(s.status==="loading") body=`<div class="panel row"><span class="spin"></span><span class="muted">${esc(s.loadingText||"Reading your photo…")}</span></div>`;
   else if(s.error) body=`<div class="panel"><div>${esc(s.error)}</div>${s.retry?`<button class="primary" data-sh="retry">Try again</button>`:""}</div>`;
@@ -3231,7 +3306,7 @@ async function runPhoto(){
 The ${s.images.length>1?"photos show one food: a package front and/or its Nutrition Facts panel":"photo shows either a Nutrition Facts label, a packaged food, or food the user is about to eat (a plate, restaurant dish or snack)"}.
 If a Nutrition Facts panel is readable, return ONE item: copy the per-serving numbers exactly as printed (calories, protein, total fat, total carbohydrate, dietary fiber, and sugar alcohols for net carbs), set portion to the printed serving size, name it from the package if visible (otherwise "Packaged food"), and set "from_label" true.
 Otherwise list each distinct food you can see with your best estimate of portion size and macros for the portion shown, assume common cooking methods (butter or oil) when it looks fried or seared, and set "from_label" false.
-Respond with only JSON: {"from_label": boolean, "is_package": boolean, "items": [items shaped ${ITEM_SHAPE}], "tip": string (one short keto tip)}`;
+Respond with only JSON: {"from_label": boolean, "is_package": boolean, "items": [items shaped ${ITEM_SHAPE}], "tip": string (one short tip for his diet)}`;
   try{
     const out=await askClaude(prompt,s.images); if(sheet!==s) return;
     if(!out.items||!out.items.length) throw {code:"empty_completion"};
@@ -3404,7 +3479,7 @@ function renderLog(){
   <div>
     <div class="spread"><div class="eyebrow">Last 7 days</div>${pAvg!=null?`<span class="small muted">Protein avg <b class="num" style="color:var(--protein)">${Math.round(pAvg)} g</b></span>`:""}</div>
     <div class="tablewrap"><table><thead><tr><th>Day</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>kcal</th><th>Steps</th><th>Lb</th></tr></thead><tbody>
-    ${rows.map(r=>`<tr><td>${fmtShort(r.dt)}</td>${r.has?`<td class="${r.t.p>=s.proteinMin?"ok":"lo"}">${Math.round(r.t.p)}</td><td class="${r.t.c>s.carbs?"hi":""}">${Math.round(r.t.c)}</td><td>${Math.round(r.t.f)}</td><td>${Math.round(r.t.kcal)}</td>`:`<td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td>`}<td>${d0(r.dt).steps?Math.round(d0(r.dt).steps/100)/10+"k":"—"}</td><td>${r.w??"—"}</td></tr>`).join("")}
+    ${rows.map(r=>`<tr><td>${fmtShort(r.dt)}</td>${r.has?`<td class="${r.t.p>=settings(r.dt).proteinMin?"ok":"lo"}">${Math.round(r.t.p)}</td><td class="${carbOk(r.dt,r.t.c)?"":"hi"}">${Math.round(r.t.c)}</td><td>${Math.round(r.t.f)}</td><td>${Math.round(r.t.kcal)}</td>`:`<td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td>`}<td>${d0(r.dt).steps?Math.round(d0(r.dt).steps/100)/10+"k":"—"}</td><td>${r.w??"—"}</td></tr>`).join("")}
     </tbody></table></div>
   </div>
   ${(()=>{ const from=addDays(t,-7); const acts=activities(); const wk=ss.filter(x=>x.date>from);
@@ -3452,18 +3527,7 @@ function renderMore(){
   ${grp("acct","Account and sync",cloudOn()?`Signed in as ${esc(cloudSess.email||"you")}`:"Not signed in yet",cloudPanel())}
   ${grp("conn","Health connections",WEB?"Steps, water and scale come from your phone":nConn?`${nConn} connected`:"Watch, scale and water",nat.conn+scalePanel()+waterPanel()+stepsPanel())}
   ${grp("claude","Claude for photos and plans",hasKey?"API key saved":"Add your Anthropic API key",nat.claude)}
-  ${grp("goals","Goals and body",`${s.protein} g protein · ${s.carbs} g carbs · goal ${s.goalWeight} lb`,`
-  <div class="panel">
-    <div class="eyebrow">Daily targets</div>
-    <div class="grid2">
-      <label class="f">Protein goal (g)<input id="s-protein" inputmode="numeric" value="${s.protein}"></label>
-      <label class="f">Protein minimum (g)<input id="s-proteinMin" inputmode="numeric" value="${s.proteinMin}"></label>
-      <label class="f">Net carbs limit (g)<input id="s-carbs" inputmode="numeric" value="${s.carbs}"></label>
-      <label class="f">Fat (g)<input id="s-fat" inputmode="numeric" value="${s.fat}"></label>
-      <label class="f">Water (oz)<input id="s-water" inputmode="numeric" value="${s.water}"></label>
-    </div>
-    <div class="small muted">170-190 g protein, under 25 g net carbs for ketosis, and fat as the flexible dial. With tirzepatide cutting appetite, protein matters more than fat.</div>
-  </div>
+  ${grp("goals","Diet and goals",`${dietName(s.diet)} · ${goalName(s.goal)}${s.dietSrc!=="base"?" today":""} · ${s.kcal.toLocaleString()} kcal · ${s.protein} g protein`,dietPanel(s)+`
   <div class="panel">
     <div class="eyebrow">You and your program</div>
     <div class="grid2">
@@ -3471,10 +3535,12 @@ function renderMore(){
       <label class="f">Goal weight (lb)<input id="s-goalWeight" inputmode="decimal" value="${s.goalWeight}"></label>
       <label class="f">Height (inches)<input id="s-heightIn" inputmode="decimal" value="${s.heightIn??""}" placeholder="e.g. 70 for 5'10&quot;"></label>
       <label class="f">Age<input id="s-age" inputmode="numeric" value="${s.age??""}" placeholder="years"></label>
+      <label class="f">Sex (for the calorie formula)<select id="s-sex"><option value="m" ${s.sex!=="f"?"selected":""}>Male</option><option value="f" ${s.sex==="f"?"selected":""}>Female</option></select></label>
+      <label class="f">Water (oz a day)<input id="s-water" inputmode="numeric" value="${s.water}"></label>
       <label class="f">Program start date<input id="s-startDate" type="date" value="${s.startDate}"></label>
       <label class="f">First workout<select id="s-firstWorkout">${WORKOUTS.map(w=>`<option value="${w.id}" ${w.id===s.firstWorkout?"selected":""}>${w.name}</option>`).join("")}</select></label>
     </div>
-    <div class="small muted">The start date sets your week number and season (on-ramp weeks 1-2, build, deload). After your first logged workout, the next one in the rotation is always queued.</div>
+    <div class="small muted">Height, age and sex feed the calorie formula; your latest morning weight does too, so targets move as you lose. The start date sets your week number and season (on-ramp weeks 1-2, build, deload).</div>
   </div>`)}
   ${grp("travel","Home and work travel",t.home||t.perDiem!=null?[t.home?"Home set":"",t.perDiem!=null?`$${t.perDiem} per diem`:""].filter(Boolean).join(" · "):"Home address, per diem and company rules",`
   <div class="panel">
@@ -3499,12 +3565,14 @@ function renderMore(){
   el.querySelectorAll("details.sgroup").forEach(d=>d.addEventListener("toggle",()=>{ const o=lsGet("lk-set-open",{}); o[d.dataset.g]=d.open; lsSet("lk-set-open",o); }));
   const saveSettings=()=>{
     const n={...(view().settings||{})};
-    ["protein","proteinMin","carbs","fat","water","startWeight","goalWeight","heightIn","age"].forEach(k=>{const v=numv($("#s-"+k,el).value); if(v!=null) n[k]=v;});
+    ["protein","proteinMin","carbs","fat","water","startWeight","goalWeight","heightIn","age"].forEach(k=>{const i=$("#s-"+k,el); const v=i&&numv(i.value); if(v!=null) n[k]=v;});
+    n.sex=$("#s-sex",el).value; n.activity=+$("#s-activity",el).value; n.pace=$("#s-pace",el).value; n.awayDiet=$("#s-awayDiet",el).value;
     n.startDate=$("#s-startDate",el).value||DEFAULTS.startDate; n.firstWorkout=$("#s-firstWorkout",el).value;
     n.travel={...(n.travel||{}),home:$("#t-home",el).value.trim(), company:$("#t-company",el).value.trim(), perDiem:numv($("#t-perDiem",el).value), travelPct:+$("#t-travelPct",el).value, policy:$("#t-policy",el).value.trim()};
     put("settings",n); toast("Saved");
   };
   el.querySelectorAll('[id^="s-"],[id^="t-"]').forEach(i=>i.addEventListener("change",saveSettings));
+  bindDietPanel(el);
   const save=async(filename,data)=>{
     try{ const dl=await claude.use("downloads"); if(dl){ await dl.save({filename,data}); return; } }catch(e){ if(e&&e.code==="declined") return; }
     const ta=$("#dump",el); ta.hidden=false; ta.value=data; ta.select(); toast("Copy the text below to keep it");
@@ -3531,13 +3599,79 @@ function renderMore(){
   bindCloud(el);
 }
 
+
+/* ---------- Settings: diet style, goal, and switching for a stretch of time ---------- */
+const dp={adding:false};
+function dietPanel(s){
+  const st=rawSettings(), tg=s.tg, custom=st.macroMode==="custom";
+  const today_=today(); const pers=(st.dietPeriods||[]).filter(p=>p&&(!p.to||p.to>=today_)).sort((a,b)=>String(a.from).localeCompare(String(b.from)));
+  const src=tg.src==="period"?`Today follows your ${esc(tg.period.label||"dated")} stretch (${fmtShort(tg.period.from)}${tg.period.to?" to "+fmtShort(tg.period.to):" on"}).`:tg.src==="away"?`Today is a ${esc(whereLabel(tg.where).toLowerCase())} day in your trip plan, so your work-trip diet applies.`:"";
+  return `<div class="panel">
+    <div class="eyebrow">Everyday diet</div>
+    <div class="optgrid" role="radiogroup" aria-label="Diet style">${Object.entries(DIETS).map(([k,d])=>`<button class="opt ${st.diet===k?"sel":""}" role="radio" aria-checked="${st.diet===k}" data-diet="${k}">${d.name}<small>${esc(d.blurb.split(".")[0])}.</small></button>`).join("")}</div>
+    <div class="small muted">${esc((DIETS[st.diet]||DIETS.keto).blurb)}</div>
+    <div class="eyebrow" style="margin-top:6px">Goal</div>
+    <div class="optgrid" role="radiogroup" aria-label="Goal">${Object.entries(GOALS).map(([k,g])=>`<button class="opt ${st.goal===k?"sel":""}" role="radio" aria-checked="${st.goal===k}" data-goal="${k}">${g.name}<small>${esc(g.blurb.split(/[.:]/)[0])}</small></button>`).join("")}</div>
+    <div class="grid2">
+      <label class="f" ${st.goal==="lose"?"":"hidden"}>Pace of loss<select id="s-pace">${Object.entries(PACES).map(([k,p])=>`<option value="${k}" ${(st.pace||"steady")===k?"selected":""}>${p.name} (${p.pct}%/wk)</option>`).join("")}</select></label>
+      <label class="f">Exercise a week<select id="s-activity">${ACTIVITY.map(([v,l])=>`<option value="${v}" ${+st.activity===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="spread"><div class="eyebrow">Today's targets</div><span class="dietpill">${esc(dietName(tg.diet))} · ${esc(goalName(tg.goal))}</span></div>
+    ${src?`<div class="small">${src}</div>`:""}
+    <div class="tgt"><div><b class="num">${s.kcal.toLocaleString()}</b><span>kcal</span></div><div><b class="num" style="color:var(--protein)">${s.proteinMin}-${s.protein}</b><span>protein g</span></div><div><b class="num" style="color:var(--carb)">${s.cap?"≤":""}${s.carbs}</b><span>carbs g</span></div><div><b class="num" style="color:var(--fat)">${s.fat}</b><span>fat g</span></div></div>
+    ${custom?`<div class="grid2">
+      <label class="f">Protein goal (g)<input id="s-protein" inputmode="numeric" value="${st.protein}"></label>
+      <label class="f">Protein minimum (g)<input id="s-proteinMin" inputmode="numeric" value="${st.proteinMin}"></label>
+      <label class="f">Net carbs (g)<input id="s-carbs" inputmode="numeric" value="${st.carbs}"></label>
+      <label class="f">Fat (g)<input id="s-fat" inputmode="numeric" value="${st.fat}"></label>
+    </div>
+    <div class="small muted">You're using your own numbers on every day. Suggested for today: ${tg.kcal.toLocaleString()} kcal, ${tg.proteinMin}-${tg.protein} g protein, ${tg.carbs} g net carbs, ${tg.fat} g fat.</div>`:""}
+    <div class="row"><button class="ghost" id="dpMode">${custom?"Go back to automatic targets":"Use my own numbers instead"}</button></div>
+    <details class="why"><summary>How these are worked out</summary><div class="small muted">
+      <p><b>Calories.</b> Resting burn from the Mifflin-St Jeor equation using your ${tg.lb} lb${weightOn(today())===+st.startWeight&&!lastWeight()?" start":" latest"} weight, height and age: ${tg.rest.toLocaleString()} kcal. Times ${tg.act} for activity = about ${tg.tdee.toLocaleString()} kcal to maintain. ${tg.goal==="lose"?`To lose ${r1(tg.pace)} lb a week (${(PACES[st.pace]||PACES.steady).pct}% of body weight, the 0.5-1% range that keeps the most muscle) that's ${Math.round(tg.pace*500).toLocaleString()} kcal under maintenance.`:tg.goal==="recomp"?"Recomp eats about 10% under maintenance.":tg.goal==="gain"?"Building muscle adds about 10% over maintenance, enough for lean gains without much fat.":"Maintaining eats what you burn."}${tg.floored?` Never below ${(bodyInfo().sex==="f"?1200:1500).toLocaleString()} kcal or your resting burn, whichever is higher.`:""}</p>
+      <p><b>Protein.</b> ${GOALS[tg.goal].g[0]+(DIETS[tg.diet].boost||0)}-${r1(GOALS[tg.goal].g[1]+(DIETS[tg.diet].boost||0))} g per kg of ${tg.refLb<tg.lb?`your goal weight (${tg.refLb} lb), the usual reference when carrying extra fat`:`body weight (${tg.refLb} lb)`}. The top of the range applies when you're eating less, to hold onto muscle.${tg.goal==="lose"||tg.goal==="recomp"?" On tirzepatide, protein first matters most: a big share of GLP-1 weight loss can be muscle without it.":""}</p>
+      <p><b>Carbs and fat.</b> ${tg.diet==="keto"?"Keto keeps net carbs at 25 g or less, and fat fills the remaining calories.":tg.diet==="lowcarb"?"Low carb is about 100 g net carbs (under 130 g is the research cutoff for low carb), and fat fills the rest.":`${Math.round((DIETS[tg.diet].fatPct||.3)*100)}% of calories from fat${tg.diet==="mediterranean"?", mostly olive oil, nuts and fish":""}, carbs for the rest.`}</p>
+      <p><b>Sources.</b> Mifflin et al. 1990 and Frankenfield et al. 2005 (calorie equation); Helms et al. 2014 (loss pace, protein in a deficit); Jäger et al. 2017, ISSN position stand, and Morton et al. 2018 meta-analysis (protein for people who lift); Iraki et al. 2019 (surplus for muscle gain); Barakat et al. 2020 (recomposition); US Dietary Reference Intakes (fat 20-35%, carbs 45-65%); Feinman et al. 2015 (low carb); Estruch et al. 2018, PREDIMED (Mediterranean). A starting point to adjust with your doctor, not medical advice. If your weight stalls for 3 weeks, the numbers are a little high for you.</p>
+    </div></details>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">Switch for a while</div>
+    <div class="small muted">Keto on the road, regular at home? Set a date range and your targets, food tips and plans follow it on those days, then go back to your everyday diet.</div>
+    <label class="f">On work-trip days in your plan (hotel, flying, road days)<select id="s-awayDiet"><option value="">Same as everyday</option>${Object.entries(DIETS).map(([k,d])=>`<option value="${k}" ${st.awayDiet===k?"selected":""}>${d.name}</option>`).join("")}</select></label>
+    ${pers.length?`<div>${pers.map(p=>`<div class="dper"><span><b>${esc(p.label||dietName(p.diet))}</b><br><span class="small muted">${fmtShort(p.from)}${p.to?" to "+fmtShort(p.to):" onward"} · ${esc(dietName(p.diet))}${p.goal?" · "+esc(goalName(p.goal)):""}</span></span><button class="xbtn" data-delper="${esc(p.id)}" aria-label="Delete">×</button></div>`).join("")}</div>`:""}
+    ${dp.adding?`<div class="grid2">
+      <label class="f">Name (optional)<input id="dp-label" placeholder="e.g. Texas job"></label>
+      <label class="f">Diet<select id="dp-diet">${Object.entries(DIETS).map(([k,d])=>`<option value="${k}" ${k===(st.diet==="keto"?"balanced":"keto")?"selected":""}>${d.name}</option>`).join("")}</select></label>
+      <label class="f">From<input id="dp-from" type="date" value="${today_}"></label>
+      <label class="f">To<input id="dp-to" type="date" value="${addDays(today_,27)}"></label>
+      <label class="f">Goal<select id="dp-goal"><option value="">Same as everyday</option>${Object.entries(GOALS).map(([k,g])=>`<option value="${k}">${g.name}</option>`).join("")}</select></label>
+    </div>
+    <div class="row"><button class="primary" id="dpSave">Add</button><button class="ghost" id="dpCancel">Cancel</button></div>`:`<div class="row"><button id="dpAdd">Add a date range</button></div>`}
+  </div>`;
+}
+function bindDietPanel(el){
+  const save=patch=>{ put("settings",{...(view().settings||{}),...patch}); };
+  el.querySelectorAll("[data-diet]").forEach(b=>b.onclick=()=>{ save({diet:b.dataset.diet}); toast(dietName(b.dataset.diet)+" set as your everyday diet"); });
+  el.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{ save({goal:b.dataset.goal}); toast("Goal: "+goalName(b.dataset.goal)); });
+  const m=$("#dpMode",el); if(m) m.onclick=()=>{ const st=rawSettings(); if(st.macroMode==="custom") save({macroMode:"auto"}); else { const tg=targetsFor(today()); save({macroMode:"custom",protein:tg.protein,proteinMin:tg.proteinMin,carbs:tg.carbs,fat:tg.fat}); } };
+  const a=$("#dpAdd",el); if(a) a.onclick=()=>{ dp.adding=true; render(); };
+  const c=$("#dpCancel",el); if(c) c.onclick=()=>{ dp.adding=false; render(); };
+  const sv=$("#dpSave",el); if(sv) sv.onclick=()=>{
+    const from=$("#dp-from",el).value, to=$("#dp-to",el).value; if(!from){ toast("Pick a start date"); return; }
+    if(to&&to<from){ toast("The end date is before the start"); return; }
+    const p={id:"p"+Date.now(),label:$("#dp-label",el).value.trim().slice(0,40),diet:$("#dp-diet",el).value,goal:$("#dp-goal",el).value,from,to};
+    dp.adding=false; save({dietPeriods:[...(rawSettings().dietPeriods||[]),p]}); toast(`${dietName(p.diet)} from ${fmtShort(from)}${to?" to "+fmtShort(to):""}`); };
+  el.querySelectorAll("[data-delper]").forEach(b=>armButton(b,"Delete?",()=>{ save({dietPeriods:(rawSettings().dietPeriods||[]).filter(p=>p.id!==b.dataset.delper)}); toast("Removed"); }));
+}
 /* ---------- Status dashboard ---------- */
 const KLEVELS=[{k:"negative",l:"Negative",mmol:0},{k:"trace",l:"Trace",mmol:0.5},{k:"small",l:"Small",mmol:1.5},{k:"moderate",l:"Moderate",mmol:4},{k:"large",l:"Large",mmol:8},{k:"very large",l:"Very large",mmol:16}];
 const KIDX=Object.fromEntries(KLEVELS.map((x,i)=>[x.k,i]));
 function ketones(){ return Object.entries(view()).filter(([k,v])=>v&&v.kind==="ketone").map(([k,v])=>({...v,id:k})).sort((a,b)=>String(a.ts).localeCompare(String(b.ts))); }
 function ketoneOn(date){ const ks=ketones().filter(k=>k.date===date); if(!ks.length) return null; return ks.reduce((m,k)=>(KIDX[k.level]??0)>(KIDX[m.level]??0)?k:m); }
-function bodyInfo(){ const s=settings(); return {h:+s.heightIn||70,age:+s.age||40,guess:!(+s.heightIn&&+s.age)}; }
-function bmr(lb){ const b=bodyInfo(); return 10*(lb/2.2046)+6.25*(b.h*2.54)-5*b.age+5; }
+function bodyInfo(){ const s=rawSettings(); return {h:+s.heightIn||70,age:+s.age||40,sex:s.sex==="f"?"f":"m",guess:!(+s.heightIn&&+s.age)}; }
+function bmr(lb){ const b=bodyInfo(); return 10*(lb/2.2046)+6.25*(b.h*2.54)-5*b.age+(b.sex==="f"?-161:5); }
 // MET-based exercise burn: kcal/min = MET * 3.5 * kg / 200
 // Walking burn from watch steps: about 0.5 kcal per kg per km walked; stride ≈ 0.415 × height
 function stepKcal(steps,lb){ const b=bodyInfo(); const km=steps*b.h*2.54*0.415/100000; return 0.5*(lb/2.2046)*km; }
@@ -3575,16 +3709,23 @@ const dash={kView:"day", plan:lsGet("lk-plan",null), planLoading:false, planErr:
 const WHERE=[["home","Home"],["hotel","Hotel"],["fly-out","Flying out to site"],["fly-home","Flying home"],["drive","Driving / road day"]];
 const ROOM=[["fridge","Mini fridge"],["bigfridge","Full-size fridge"],["freezer","Freezer"],["microwave","Microwave"],["stovetop","Stovetop"],["oven","Oven"],["kitchen","Full kitchen (pots, pans, utensils)"],["breakfast","Free hotel breakfast"],["gym","Hotel gym"]];
 const MEALS=[["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"]];
-function planCfg(){ const c=settings().plan||{}; return {days:c.days||7, where:c.where||{}, room:c.room||["fridge","microwave"], notes:c.notes||"", hotel:c.hotel||"", site:c.site||"", airports:c.airports||"", eatOut:c.eatOut||["lunch","dinner"], homeMeals:c.homeMeals||["breakfast","lunch","dinner"], avoid:c.avoid||"", drive:c.drive||10, snack:c.snack??"1/4 cup macadamia nuts + a salami and provolone snack pack", week:c.week||""}; }
+function planCfg(){ const c=rawSettings().plan||{}; return {days:c.days||7, where:c.where||{}, room:c.room||["fridge","microwave"], notes:c.notes||"", hotel:c.hotel||"", site:c.site||"", airports:c.airports||"", eatOut:c.eatOut||["lunch","dinner"], homeMeals:c.homeMeals||["breakfast","lunch","dinner"], avoid:c.avoid||"", drive:c.drive||10, snack:c.snack??"1/4 cup macadamia nuts + a salami and provolone snack pack", week:c.week||""}; }
 // Home address, per diem and company rules live in Settings (settings.travel) and apply to every trip.
-function travelCfg(){ const t=settings().travel||{}; return {home:t.home||"", company:t.company||"", perDiem:t.perDiem??null, travelPct:t.travelPct??75, policy:t.policy||""}; }
+function travelCfg(){ const t=rawSettings().travel||{}; return {home:t.home||"", company:t.company||"", perDiem:t.perDiem??null, travelPct:t.travelPct??75, policy:t.policy||""}; }
 const TRIPTEXT=[["hotel","Hotel address (or name and town)","e.g. Hampton Inn, 1400 S Dayton Ave, Ames IA"],["site","Job address","e.g. 2100 Airport Rd, Ames IA"]];
 const FLYTEXT=[["airports","Airports and flight times","e.g. CID 6:10 am → DFW, layover, → AMA"]];
 const PTEXT=[...TRIPTEXT,...FLYTEXT,["avoid","Foods or places to skip","e.g. no seafood, no Subway"]];
 // The week runs Sunday to Saturday. Each Sunday the trip (days, hotel, job address, notes) starts fresh.
 const sundayOf=d=>addDays(d,-parseYmd(d).getDay());
+// Past hotel and road days are remembered (settings.awayDays) so a "keto on work trips" rule still applies to them after the trip plan resets.
+function awayPatch(){ const st=view().settings||{}; const had=st.awayDays||{}; const ad={}; const cut=addDays(today(),-180);
+  for(const [d,v] of Object.entries(had)) if(d>=cut) ad[d]=v;
+  let ch=Object.keys(ad).length!==Object.keys(had).length;
+  if(st.plan&&st.plan.where&&Object.keys(st.plan.where).length) for(let i=1;i<=14;i++){ const d=addDays(today(),-i); if(d<sundayOf(today())&&st.plan.week===sundayOf(today())) break; const wh=whereOn(d); if(AWAY_WHERE.includes(wh)&&ad[d]!==wh){ ad[d]=wh; ch=true; } }
+  return ch?ad:null; }
 function weeklyReset(){
   const st=view().settings; if(!st||!st.plan) return; const sun=sundayOf(today()); const c=planCfg();
+  const ad=awayPatch(); if(ad){ put("settings",{...st,awayDays:ad}); return; }
   if(c.week===sun) return;
   if(!c.week){ put("settings",{...st,plan:{...st.plan,week:sun}}); return; }
   if(c.week>sun) return;
@@ -3594,14 +3735,16 @@ function weeklyReset(){
   toast("New week: your trip plan was reset");
 }
 function savePlanCfg(patch){ const cur=view().settings||{}; const c={...planCfg(),...patch,week:sundayOf(today())};
-  const keep={}; for(const [d,v] of Object.entries(c.where)) if(d>=today()) keep[d]=v; c.where=keep;
-  put("settings",{...cur,plan:c}); }
+  const ad=awayPatch();
+  // keep upcoming days plus the latest earlier one, so a hotel stay set on Monday still carries over to the days after
+  const keep={}; const past=Object.keys(c.where).filter(d=>d<today()).sort().pop(); for(const [d,v] of Object.entries(c.where)) if(d>=today()||d===past) keep[d]=v; c.where=keep;
+  put("settings",{...cur,...(ad?{awayDays:ad}:{}),plan:c}); }
 function flushPlanNotes(){
   const d=dash.planDraft||{}; dash.planDraft={};
   if(dash.planNotes!=null){ d.notes=dash.planNotes; dash.planNotes=null; }
   const c=planCfg(); const patch={}; for(const [k,v] of Object.entries(d)){ const t=String(v).trim(); if(t!==c[k]) patch[k]=t; }
   if(Object.keys(patch).length) savePlanCfg(patch); }
-function planKey(){ const c=planCfg(); return JSON.stringify([c.days,c.room,c.hotel,c.site,c.airports,c.eatOut,c.homeMeals,c.avoid,c.drive,c.snack,c.notes,travelCfg(),planDates().map(d=>whereOn(d))]); }
+function planKey(){ const c=planCfg(); return JSON.stringify([c.days,c.room,c.hotel,c.site,c.airports,c.eatOut,c.homeMeals,c.avoid,c.drive,c.snack,c.notes,travelCfg(),planDates().map(d=>whereOn(d)),planDates().map(d=>{ const x=settings(d); return x.diet+x.kcal+"/"+x.protein; })]); }
 // The plan is a synced doc ("plan"), so it stays put after the day it was made and shows on phone and computer.
 function curPlan(){ const d=view().plan; if(d&&(d.made||0)>((dash.plan&&dash.plan.made)||0)){ dash.plan=d; lsSet("lk-plan",d); } return dash.plan; }
 function planLive(p){ return !!(p&&(p.date===today()||(p.days||[]).some(d=>(d.date||"")>=today()))); }
@@ -3655,6 +3798,8 @@ function ketoneChart(m){
   </svg>
   <div class="small muted">Bars are your highest strip reading each ${dash.kView==="day"?"day":"week (average of daily highs)"}. The numbers under the bars are net carbs eaten (g).</div>`;
 }
+// carbs "on track" for a day: under the limit on keto / low carb days, not more than 15% past the target otherwise
+function carbOk(date,c){ const sd=settings(date); return sd.cap?c<=sd.carbs:c<=sd.carbs*1.15; }
 function weekSummary(m){
   const s=settings(); const mon=mondayOf(today()); const days=[]; for(let i=0;i<7;i++) days.push(addDays(mon,i));
   const rows=days.map(d=>m.rows.find(r=>r.date===d)||{date:d,future:d>today()});
@@ -3662,7 +3807,7 @@ function weekSummary(m){
   const cardio=sessions().filter(x=>x.date>=mon&&x.cardio).length+activities().filter(a=>a.date>=mon&&a.act==="cardio").length;
   const logged=rows.filter(r=>r.logged);
   const pAvg=logged.length?logged.reduce((a,r)=>a+r.t.p,0)/logged.length:null;
-  const under=logged.filter(r=>r.t.c<=s.carbs).length;
+  const under=logged.filter(r=>carbOk(r.date,r.t.c)).length;
   const balSum=logged.filter(r=>r.date<today()).reduce((a,r)=>a+r.bal,0);
   const sd=rows.filter(r=>r.steps>0); const stepDays=sd.length, stepAvg=stepDays?sd.reduce((a,r)=>a+r.steps,0)/stepDays:0;
   return {mon,days,rows,lifts,cardio,pAvg,under,logged,balSum,stepDays,stepAvg};
@@ -3691,12 +3836,14 @@ function ruleTips(m,w){
   if(w.stepDays&&w.stepAvg<7000) tips.push(`Steps are averaging ${fmtK(w.stepAvg)} a day. Adding 2,000 more (a 15-20 minute walk after dinner) burns roughly ${fmtK(stepKcal(2000,m.cur))} kcal a day and helps blood sugar.`);
   else if(!w.stepDays) tips.push(WEB?"Steps come from your phone. Open the phone app and turn on Samsung Health steps in Settings so your burn and projection count your walking.":window.NATIVE?"Turn on Samsung Health steps in Settings so your burn and projection count your walking.":"Enter your Samsung Health steps each evening (or snap a screenshot) so your burn and projection count your walking.");
   if(w.cardio<2) tips.push(`${2-w.cardio} more cardio session${2-w.cardio>1?"s":""} to reach 2 this week. A 25 minute incline walk after a lift counts.`);
+  if(s.tg.src!=="base") tips.push(`Today you're eating ${dietName(s.diet)} (${s.tg.src==="period"?(s.tg.period.label||"your dated stretch"):"a work-trip day"}): ${s.kcal.toLocaleString()} kcal, ${s.proteinMin}-${s.protein} g protein, ${s.cap?"under ":"about "}${s.carbs} g net carbs.`);
   if(w.pAvg!=null&&w.pAvg<s.proteinMin) tips.push(`Protein is averaging ${Math.round(w.pAvg)} g, under your ${s.proteinMin} g minimum. Start each day with a protein shake or eggs, and lead every meal with meat.`);
   else if(w.pAvg!=null) tips.push(`Protein is averaging ${Math.round(w.pAvg)} g. Keep it there.`);
-  const over=w.logged.filter(r=>r.t.c>s.carbs).length; if(over) tips.push(`${over} day${over>1?"s":""} this week went over ${s.carbs} g net carbs. Expect lighter ketone strips for a day or two after.`);
-  if(m.avgBal!=null&&-m.avgBal>1200) tips.push(`Your deficit is large (about ${fmtK(-m.avgBal)} kcal a day). On tirzepatide that's common, but add fat (olive oil, cheese, nuts) on lifting days so strength holds.`);
-  const todayK=ketoneOn(today()); if(!todayK) tips.push("No ketone strip logged today. Test in the morning or before dinner, same time each day, so the trend is fair.");
-  const waterToday=day(today()).water||0; if(waterToday<s.water/2) tips.push(`Water is at ${waterToday} oz. Aim for ${s.water} oz with electrolytes; it keeps strips readable and energy up.`);
+  const over=w.logged.filter(r=>!carbOk(r.date,r.t.c)).length; if(over) tips.push(`${over} day${over>1?"s":""} this week went over the carb ${s.cap?"limit":"target"}.${s.diet==="keto"?" Expect lighter ketone strips for a day or two after.":""}`);
+  if(m.avgBal!=null&&-m.avgBal>1200) tips.push(`Your deficit is large (about ${fmtK(-m.avgBal)} kcal a day). On tirzepatide that's common, but add ${s.diet==="keto"?"fat (olive oil, cheese, nuts)":"some carbs or fat (rice, potatoes, olive oil, nuts)"} on lifting days so strength holds.`);
+  if(s.goal==="gain"&&m.avgBal!=null&&m.avgBal<0) tips.push(`You're set to build muscle but averaging a ${fmtK(-m.avgBal)} kcal deficit. Aim for about ${s.kcal.toLocaleString()} kcal; a shake with whole milk or an extra meal closes it.`);
+  const todayK=ketoneOn(today()); if(!todayK&&s.diet==="keto") tips.push("No ketone strip logged today. Test in the morning or before dinner, same time each day, so the trend is fair.");
+  const waterToday=day(today()).water||0; if(waterToday<s.water/2) tips.push(`Water is at ${waterToday} oz. Aim for ${s.water} oz${s.diet==="keto"?" with electrolytes; it keeps strips readable and energy up":"; tirzepatide makes dehydration easy"}.`);
   return tips;
 }
 /* ---------- Smart scale body composition (FitDays) ----------
@@ -3868,11 +4015,11 @@ const RIC={
 };
 function rhythms(tr,s,m,water){
   const moved=tr.ex.items.length>0||tr.steps>=8000, foodIn=(day(today()).foods||[]).length>0;
-  const nourished=foodIn&&tr.t.c<=s.carbs&&tr.t.p>=s.proteinMin;
+  const nourished=foodIn&&carbOk(today(),tr.t.c)&&tr.t.p>=s.proteinMin;
   return [
     {label:"Root yourself in Scripture",icon:RIC.book,go:"bible",st:bibleReadToday()?"done":"",sub:bibleReadToday()?"Today's reading is checked off":"Return to the source that sustains you"},
     {label:"Move with intention",icon:RIC.move,go:"train",st:moved?"done":tr.steps>0?"part":"",sub:tr.ex.items.length?tr.ex.items.join(", "):tr.steps?`${fmtK(tr.steps)} steps so far`:"A lift, a walk or 8,000 steps"},
-    {label:"Nourish your body",icon:RIC.food,go:"food",st:nourished?"done":foodIn?"part":"",sub:foodIn?`${Math.round(tr.t.p)} g protein · ${r1(tr.t.c)} g net carbs`:`${s.proteinMin}+ g protein, under ${s.carbs} g carbs`},
+    {label:"Nourish your body",icon:RIC.food,go:"food",st:nourished?"done":foodIn?"part":"",sub:foodIn?`${Math.round(tr.t.p)} g protein · ${r1(tr.t.c)} g net carbs`:`${s.proteinMin}+ g protein, ${s.cap?"under":"about"} ${s.carbs} g carbs`},
     {label:"Water your roots",icon:RIC.water,go:"food",st:water>=s.water?"done":water>0?"part":"",sub:`${water} of ${s.water} oz`},
   ];
 }
@@ -3918,7 +4065,7 @@ function renderStatus(){
   ${bodyMini()}
 
   <div class="hud">
-    <div class="spread"><div><div class="eyebrow">Nourish · today</div><h2>Food and burn</h2></div><span class="tag ${tr.t.c>s.carbs?"bad":"good"}"><i></i>${tr.t.c>s.carbs?"Over carb limit":"Keto range"}</span></div>
+    <div class="spread"><div><div class="eyebrow">Nourish · today</div><h2>Food and burn</h2></div><span class="tag ${carbOk(today(),tr.t.c)?"good":"bad"}"><i></i>${carbOk(today(),tr.t.c)?(s.diet==="keto"?"Keto range":dietName(s.diet)+" on track"):"Over carb "+(s.cap?"limit":"target")}</span></div>
     <div class="trio">
       <div><div class="k">Eaten</div><div class="v num">${fmtK(tr.t.kcal)}</div><div class="u">kcal</div></div>
       <div><div class="k">Burn</div><div class="v num">${fmtK(tr.burn)}</div><div class="u">kcal est.</div></div>
@@ -3926,7 +4073,7 @@ function renderStatus(){
     </div>
     <div class="bars">
       ${bar("Protein",tr.t.p,s.protein,"var(--protein)",tr.t.p>=s.proteinMin?"Minimum reached":`${Math.round(s.proteinMin-tr.t.p)} g to your ${s.proteinMin} g minimum`,false,s.proteinMin)}
-      ${bar("Net carbs",tr.t.c,s.carbs,"var(--carb)",tr.t.c>s.carbs?"Over your limit today":`${r1(s.carbs-tr.t.c)} g left`,true)}
+      ${bar("Net carbs",tr.t.c,s.carbs,"var(--carb)",tr.t.c>s.carbs?(s.cap?"Over your limit today":"Past today's target"):`${r1(s.carbs-tr.t.c)} g left`,s.cap)}
       ${bar("Fat",tr.t.f,s.fat,"var(--fat)","The flexible dial",false)}
     </div>
     <div class="minis">
@@ -3945,7 +4092,7 @@ function renderStatus(){
     <div class="stats">
       <div class="stat"><div class="v num ${w.lifts>=4?"good":""}">${w.lifts}<span class="small muted">/4</span></div><div class="k">Lifts</div></div>
       <div class="stat"><div class="v num ${w.cardio>=2?"good":""}">${w.cardio}<span class="small muted">/2-3</span></div><div class="k">Cardio</div></div>
-      <div class="stat"><div class="v num">${w.logged.length?w.under+"/"+w.logged.length:"—"}</div><div class="k">Days ≤${s.carbs} g carbs</div></div>
+      <div class="stat"><div class="v num">${w.logged.length?w.under+"/"+w.logged.length:"—"}</div><div class="k">Days carbs on track</div></div>
     </div>
     ${weekBars(w)}
     <div class="legend"><span><i class="sw def"></i>Deficit</span><span><i class="sw sur"></i>Surplus</span><span class="muted">LIFT / CARDIO = trained</span></div>
@@ -3965,7 +4112,7 @@ function renderStatus(){
     <details class="why"><summary>How this is worked out</summary><div class="small muted">${hasWeigh?"":`No weigh-ins yet, so this starts at ${s.startWeight} lb on ${fmtShort(s.startDate)} and subtracts logged calorie deficits (3,500 kcal ≈ 1 lb). `}${esc(bodyTrendText())}Pace is your average daily deficit over the last 7 logged days. Early keto weeks also drop water, so the scale often moves faster than this at first. Add a morning weight on the Nourish tab to sharpen it.</div></details>
   </div>
 
-  <div class="hud">
+  <div class="hud" ${s.diet==="keto"||[...Array(14)].some((_,i)=>dietFor(addDays(today(),-i)).diet==="keto")||ketones().some(k=>k.date>=addDays(today(),-14))?"":"hidden"}>
     <div class="spread"><div><div class="eyebrow">Ketosis</div><h2>Strip readings</h2></div>
       <div class="toggle" role="group" aria-label="Chart range"><button data-kv="day" class="${dash.kView==="day"?"sel":""}" aria-pressed="${dash.kView==="day"}">14 days</button><button data-kv="week" class="${dash.kView==="week"?"sel":""}" aria-pressed="${dash.kView==="week"}">8 weeks</button></div></div>
     ${ketoneChart(m)}
@@ -4156,7 +4303,7 @@ async function recheckItem(id,doc){
   try{
     const out=await askClaude(`${ctxText()}
 He corrected an item he has on hand. It is: ${doc.name}${doc.amount?` (${doc.amount})`:""}, a ${doc.type==="supplement"?"supplement":"grocery item"}.
-Judge it for strict keto and his goals (weight loss on tirzepatide, lifting, high protein). If the name is a common product, use its usual label facts.
+Judge it for ${DIETJUDGE()} and his goals (weight loss on tirzepatide, lifting, high protein). If the name is a common product, use its usual label facts.
 Respond with only JSON: {"name": string (clean brand + product name, keep his wording if unsure), "verdict": "great" | "ok" | "check" | "avoid" (check = worth asking his doctor), "why": string (one short sentence)}`);
     const cur=view()[id]; if(cur) put(id,{...cur,name:out.name?String(out.name):cur.name,verdict:["great","ok","check","avoid"].includes(out.verdict)?out.verdict:cur.verdict,why:out.why?String(out.why):cur.why});
   }catch(e){ hv.err=aiError(e); }
@@ -4171,7 +4318,7 @@ async function onHavePhotos(files){
     const prompt=`${ctxText()}
 The photo${imgs.length>1?"s show":" shows"} supplements and/or groceries he has on hand (a shelf, fridge, pantry, or shopping bag). List every distinct product you can identify. Read labels closely: brand, product name, and for supplements the dose per serving.
 ${have?`Already on his list (don't repeat these): ${have}.`:""}
-For each item, judge it for strict keto and his goals (weight loss on tirzepatide, lifting, high protein). For supplements, give a short first read only; a deeper research check happens separately.
+For each item, judge it for ${DIETJUDGE()} and his goals (weight loss on tirzepatide, lifting, high protein). For supplements, give a short first read only; a deeper research check happens separately.
 Respond with only JSON: {"items": [{"name": string (brand + product), "type": "supplement" | "food", "amount": string (dose per serving for supplements, or size/count for food, if visible), "verdict": "great" | "ok" | "check" | "avoid" (check = worth asking his doctor), "why": string (one short sentence)}]}`;
     const out=await askClaude(prompt,imgs);
     const items=(out.items||[]).filter(x=>x&&x.name);
@@ -4186,7 +4333,7 @@ async function reviewSupplements(){
   hv.reviewBusy=true; hv.err=""; render();
   const food=haveItems().filter(x=>x.type!=="supplement").map(x=>x.name).join(", ");
   const prompt=`${ctxText()}
-He is 245 lb aiming for 190 lb, on tirzepatide (a GLP-1/GIP drug), eating strict keto, lifting 4 days a week, and travels for work.
+He is ${Math.round(weightOn(today()))} lb aiming for ${rawSettings().goalWeight} lb, on tirzepatide (a GLP-1/GIP drug), eating ${DIETJUDGE()}, lifting 4 days a week, and travels for work.
 His supplements:
 ${sup.map(x=>`- ${x.name}${x.amount?` (${x.amount})`:""}`).join("\n")}
 ${food?`Groceries on hand: ${food}`:""}
@@ -4229,7 +4376,7 @@ function mealContext(c){
   const room=ROOM.filter(([k])=>c.room.includes(k)).map(([,l])=>l).join(", ")||"nothing";
   return [c.hotel&&`Hotel: ${c.hotel}`, c.site&&`Job site: ${c.site}`, c.airports&&`Flights/airports: ${c.airports}`, `Hotel room has: ${room}`, c.avoid&&`Skip these foods/places: ${c.avoid}`, `Will drive up to ${c.drive} minutes for food`, workText()].filter(Boolean).join("\n");
 }
-const MEAL_SHAPE=`{"meal": "Breakfast"|"Lunch"|"Dinner", "near": "hotel"|"site"|"airport"|"home", "place": string (real restaurant name, or "Hotel breakfast" / "Hotel room" / "Pack from home"), "address": string (street address or area, for maps), "drive": string (e.g. "6 min from hotel"), "dish": string (the exact menu item), "how": string (how to order it keto, e.g. "no bun, swap fries for side salad, ranch on the side"), "p": number, "c": number (net carbs), "f": number, "kcal": number, "cost": number (estimated US dollars with tax and tip)}`;
+const MEAL_SHAPE=`{"meal": "Breakfast"|"Lunch"|"Dinner", "near": "hotel"|"site"|"airport"|"home", "place": string (real restaurant name, or "Hotel breakfast" / "Hotel room" / "Pack from home"), "address": string (street address or area, for maps), "drive": string (e.g. "6 min from hotel"), "dish": string (the exact menu item), "how": string (how to order it for that day's diet, e.g. "no bun, swap fries for side salad, ranch on the side" on keto), "p": number, "c": number (net carbs), "f": number, "kcal": number, "cost": number (estimated US dollars with tax and tip)}`;
 async function swapMeal(i,j){
   const p=dash.plan; const d=p&&p.days&&p.days[i]; const ml=d&&d.meals&&d.meals[j]; if(!ml) return;
   dash.swapping=i+","+j; ml.err=""; render();
@@ -4241,7 +4388,7 @@ ${mealContext(c)}
 Day: ${d.day} (${d.where||""}). Find a different ${ml.meal||"meal"} ${ml.near?`near the ${ml.near}`:""} for him.
 He passed on: ${rejected.join("; ")}. Pick a different restaurant (or at least a clearly different dish).
 ${others?`His other meals that day: ${others}.`:""}
-Search the web for a real restaurant that's open now, within about ${c.drive} minutes' drive, check its menu, and choose one specific dish that fits strict keto (protein first, low net carbs). Say exactly how to order it.
+Search the web for a real restaurant that's open now, within about ${c.drive} minutes' drive, check its menu, and choose one specific dish that fits ${(()=>{ const dd=/^\d{4}-\d\d-\d\d$/.test(d.date||"")?settings(d.date):settings(); return dd.diet==="keto"?"strict keto (protein first, low net carbs)":DIETS[dd.diet].eat+", protein first"; })()}. Say exactly how to order it.
 Respond with only JSON in this shape: ${MEAL_SHAPE}`;
   try{ const out=await askClaudeWeb(prompt,5); d.meals[j]={...out,rejected}; }
   catch(e){ ml.err=aiError(e); }
@@ -4258,7 +4405,9 @@ async function buildPlan(m,w){
   const s=settings(); dash.planLoading=true; dash.planErr=""; render();
   const c=planCfg(); const ds=planDates();
   const roomTxt=c.room.length?ROOM.filter(([k])=>c.room.includes(k)).map(([,l])=>l).join(", "):"nothing (no fridge, no microwave)";
-  const dayLines=ds.map(d=>`${parseYmd(d).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}${d===today()?" (today)":""}: ${whereLabel(whereOn(d))}`).join("\n");
+  const dayLines=ds.map(d=>{ const sd=settings(d); return `${parseYmd(d).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}${d===today()?" (today)":""}: ${whereLabel(whereOn(d))}; eating ${dietName(sd.diet)} (${sd.kcal} kcal, ${sd.proteinMin}-${sd.protein} g protein, ${sd.cap?"max ":"about "}${sd.carbs} g net carbs, ~${sd.fat} g fat)`; }).join("\n");
+  const dietsUsed=[...new Set(ds.map(d=>dietFor(d).diet))]; const allKeto=dietsUsed.length===1&&dietsUsed[0]==="keto";
+  const fitWord=allKeto?"keto":dietsUsed.length===1?DIETS[dietsUsed[0]].name.toLowerCase()+"-friendly":"fits that day's diet";
   const anyHotel=ds.some(d=>whereOn(d)!=="home");
   const awayMeals=anyHotel&&c.eatOut.length>0&&!!(c.hotel||c.site||c.airports);
   const anyHome=ds.some(d=>whereOn(d)==="home"), t=travelCfg();
@@ -4266,7 +4415,7 @@ async function buildPlan(m,w){
   const recent=m.rows.filter(r=>r.date>=w.mon).map(r=>`${r.date}: ${r.logged?`${fmtK(r.t.kcal)} kcal, ${Math.round(r.t.p)}P/${r1(r.t.c)}C/${Math.round(r.t.f)}F, burn ~${fmtK(r.burn)}`:"no food logged"}; training: ${r.ex.items.join(", ")||"none"}; ketones: ${r.ket?r.ket.level:"not tested"}`).join("\n");
   const prompt=`${ctxText()}
 His program: 4 lifts a week rotating Lower 1, Upper 1, Lower 2, Upper 2, plus 2-3 cardio sessions (incline walks). ${isHome()?"He is training at home right now (dumbbells up to 50 lb, bench, bands, pull-up bar, jump rope): circuit versions of the same days with a jump rope or dumbbell swing finisher.":"He trains at the gym; home dumbbell circuit versions of each day are available."} Week ${weekNo(today())}, phase: ${phase(weekNo(today())).name}. Next lift in rotation: ${WMAP[nextWorkoutId()].name}.
-Targets: ${s.proteinMin}-${s.protein} g protein, max ${s.carbs} g net carbs, ~${s.fat} g fat, ${s.water} oz water.
+Daily food targets are on each day's line below (diet and goal can change by day: ${dietsUsed.map(k=>dietName(k)+" = "+DIETS[k].eat).join("; ")}). Water: ${s.water} oz a day.
 This week so far (lifts done ${w.lifts}/4, cardio ${w.cardio}):
 ${recent}
 He travels for work (flies out to job sites and stays in hotels). Where he'll be each day of this plan:
@@ -4275,17 +4424,17 @@ ${t.home?`Home address: ${t.home}. On home days, groceries and any meal out are 
 ${anyHome?`HOME DAYS: plan only these meals: ${homeMeals.join(", ")}. He handles the others himself, so leave them out of "eat" and the shopping list.${homeLunch?"":` Set "lunch" to null on home days.`}`:""}
 ${anyHotel&&workText()?workText():""}
 ${anyHotel?`Hotel room has: ${roomTxt}. Only plan hotel meals he can actually make or store with that (no cooking without a stovetop or oven; nothing needing a freezer unless there is one; keep fridge items to what fits a ${c.room.includes("bigfridge")?"full-size":"mini"} fridge). ${c.room.includes("gym")?"The hotel has a gym, so lifts can use the hotel swaps (dumbbells, cables, machines).":"No hotel gym is listed, so hotel-day training should be bodyweight, a resistance band, or a walk."}`:""}
-LUNCH${anyHome&&!homeLunch?" (hotel and travel days only)":""}: he usually eats a good-size dinner after work. On work days he doesn't know ahead of time whether the site will provide food, whether the crew will leave for lunch, or whether he'll only have a packed snack. So for ${anyHome&&!homeLunch?"every hotel or travel day":"EVERY day"} give two lunch options in "lunch": (1) "out": a lunch to go get or have (a protein-first plate like steak, salmon, grilled chicken, a bunless burger; on hotel or site days, a real restaurant near the site when you can find one), and (2) "snack": a packed snack he can bring${c.snack?` (his usual: ${c.snack}; use it or a similar packable keto snack)`:""}. Plan breakfast and dinner so either choice still hits his protein. Put what the packed snack needs on the shopping list. Do not also list lunch in "meals".
+LUNCH${anyHome&&!homeLunch?" (hotel and travel days only)":""}: he usually eats a good-size dinner after work. On work days he doesn't know ahead of time whether the site will provide food, whether the crew will leave for lunch, or whether he'll only have a packed snack. So for ${anyHome&&!homeLunch?"every hotel or travel day":"EVERY day"} give two lunch options in "lunch": (1) "out": a lunch to go get or have (a protein-first plate like steak, salmon, grilled chicken, a bunless burger; on hotel or site days, a real restaurant near the site when you can find one), and (2) "snack": a packed snack he can bring${c.snack?` (his usual: ${c.snack}; use it or a similar packable ${fitWord} snack)`:""}. Plan breakfast and dinner so either choice still hits his protein. Put what the packed snack needs on the shopping list. Do not also list lunch in "meals".
 ${c.notes?`His notes: ${c.notes}`:""}
-${haveText()?haveText()+"\nBuild meals around what he already has, work his supplements into the days where timing matters, and leave things he already has off the shopping list. Add a keto-friendly item to the list only if he's missing it.":""}
-Write a short, practical plan for each of these ${ds.length} days, in order: which workout (or rest/cardio), and what to eat (specific foods, protein-first, keto). On flying days, plan around airports and the flight: what to pack in a carry-on and keto-friendly picks at typical airport spots, and keep training light or skip it. On hotel days, use foods that need little or no prep and fit the room.
+${haveText()?haveText()+"\nBuild meals around what he already has, work his supplements into the days where timing matters, and leave things he already has off the shopping list. Add a ${fitWord} item to the list only if he's missing it.":""}
+Write a short, practical plan for each of these ${ds.length} days, in order: which workout (or rest/cardio), and what to eat (specific foods, protein-first, matching that day's diet and calories). On flying days, plan around airports and the flight: what to pack in a carry-on and ${fitWord} picks at typical airport spots, and keep training light or skip it. On hotel days, use foods that need little or no prep and fit the room.
 ${awayMeals?`MEALS ON THE ROAD: he spends about an hour hunting for food on trips, so take that off his plate.
 ${mealContext(c)}
-For every Hotel, Flying, or Driving day, plan these meals as specific picks: ${c.eatOut.filter(k=>k!=="lunch").join(", ")||"dinner"} (lunch goes in "lunch", near the job site)${c.room.includes("breakfast")?" (breakfast can be the free hotel breakfast: eggs, sausage or bacon, no bread)":""}. Search the web for real restaurants near the hotel and the job site (for dinner, near the hotel; on flying days, in the airports he's going through). Check menus, choose one specific dish at each, and say exactly how to order it keto. Use different places across the days, no place more than twice. Estimate protein, net carbs, fat, and calories for each.
+For every Hotel, Flying, or Driving day, plan these meals as specific picks: ${c.eatOut.filter(k=>k!=="lunch").join(", ")||"dinner"} (lunch goes in "lunch", near the job site)${c.room.includes("breakfast")?" (breakfast can be the free hotel breakfast: eggs, sausage or bacon"+(allKeto?", no bread":"")+")":""}. Search the web for real restaurants near the hotel and the job site (for dinner, near the hotel; on flying days, in the airports he's going through). Check menus, choose one specific dish at each, and say exactly how to order it to fit that day's diet. Use different places across the days, no place more than twice. Estimate protein, net carbs, fat, and calories for each.
 Home days don't need restaurant picks; give a short "eat" line instead.`:""}
 Then write a shopping list that covers these days. Group it by where he should buy it: "Before you leave (from home)" for things to pack, and "Near the hotel" for perishables to buy after arriving, or "Grocery run" if he's home the whole time. Give realistic quantities for the number of days, and leave out kitchen staples he likely has unless he's in a hotel.
 Be encouraging but direct.
-Respond with only JSON: {"headline": string (one sentence), "days": [{"day": string (e.g. "Thu, Nov 13"), "date": "YYYY-MM-DD", "where": string (Home / Hotel / Flying out / Flying home / Driving), "train": string, "eat": string (short; for home days or anything not covered by meals), "lunch": {"out": {"dish": string, "place": string (restaurant name, or "" for a generic suggestion), "how": string (short, how to order it keto), "p": number, "c": number (net carbs), "f": number, "kcal": number}, "snack": {"dish": string, "p": number, "c": number, "f": number, "kcal": number}}${anyHome&&!homeLunch?" (or null on home days)":""}, "meals": [${awayMeals?"MEAL":""}], "note": string}], "shopping": [{"where": string, "items": [{"item": string, "qty": string, "why": string (a few words, optional)}]}]}`;
+Respond with only JSON: {"headline": string (one sentence), "days": [{"day": string (e.g. "Thu, Nov 13"), "date": "YYYY-MM-DD", "where": string (Home / Hotel / Flying out / Flying home / Driving), "train": string, "eat": string (short; for home days or anything not covered by meals), "lunch": {"out": {"dish": string, "place": string (restaurant name, or "" for a generic suggestion), "how": string (short, how to order it for that day's diet), "p": number, "c": number (net carbs), "f": number, "kcal": number}, "snack": {"dish": string, "p": number, "c": number, "f": number, "kcal": number}}${anyHome&&!homeLunch?" (or null on home days)":""}, "meals": [${awayMeals?"MEAL":""}], "note": string}], "shopping": [{"where": string, "items": [{"item": string, "qty": string, "why": string (a few words, optional)}]}]}`;
   try{ const out=awayMeals?await askClaudeWeb(prompt.replace('"meals": [MEAL]','"meals": [one or more of '+MEAL_SHAPE+']'),20):await askClaude(prompt);
     (out.days||[]).forEach((d,i)=>{ if(!/^\d{4}-\d\d-\d\d$/.test(d.date||"")) d.date=ds[i]||today(); });
     savePlan({...out,date:today(),cfg:planKey(),got:{}}); }
@@ -4338,7 +4487,7 @@ function render(){
 document.addEventListener("focusout",()=>{ if(deferred) setTimeout(()=>{ if(deferred&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&$("#v-"+ui.tab).contains(document.activeElement))) render(); },0); });
 // keep "today" fresh if the app stays open past midnight
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ if(foodDate>today()) foodDate=today(); render(); }});
-window.APP={saveSteps:()=>{ stepSync().then(n=>{ if(n) render(); }); },stepSync,day,put,render,toast,today,addDays,settings,view};
+window.APP={saveSteps:()=>{ stepSync().then(n=>{ if(n) render(); }); },stepSync,day,put,render,toast,today,addDays,settings,view,dietFor,targetsFor};
 setTab(WEB&&!cloudSess?"more":draft?"train":"status");
 connect();
 // a plan made before plans synced lives only on this device: save it once sync has had a chance to bring in a newer one
